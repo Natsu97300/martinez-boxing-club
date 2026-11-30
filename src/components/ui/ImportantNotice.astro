@@ -1,0 +1,39 @@
+---
+/** Mandatory « Important » banner (club red, white text — 5.9:1). Text from club.ts. */
+import { club } from '../../data/club';
+---
+
+<aside class="important" aria-labelledby="important-title">
+  <p class="label" id="important-title">Important</p>
+  <p class="message">{club.importantNotice}</p>
+</aside>
+
+<style>
+  .important {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    background: var(--color-club-red);
+    color: var(--color-white);
+    border-radius: var(--radius-xs);
+  }
+  .label {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--text-2xl);
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+  .message {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.35;
+    max-width: 52ch;
+  }
+  @media (min-width: 48rem) {
+    .important {
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

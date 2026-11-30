@@ -1,0 +1,824 @@
+---
+/**
+ * /styleguide — design system reference (internal, noindex).
+ * Contrast ratios are computed at build time from the reference hex values.
+ */
+import { Picture, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import CourseCard from '../components/ui/CourseCard.astro';
+import ImportantNotice from '../components/ui/ImportantNotice.astro';
+import RegistrationChecklist from '../components/ui/RegistrationChecklist.astro';
+import PriceBlock from '../components/ui/PriceBlock.astro';
+import { club } from '../data/club';
+import { contrastRatio, formatRatio, wcagLevel } from '../lib/contrast';
+import { url } from '../lib/url';
+
+import heroImage from '../assets/photos/hero-jeune-boxeur.png';
+import miniBoxe from '../assets/photos/cours-mini-boxe.png';
+import boxeFeminine from '../assets/photos/cours-boxe-feminine.png';
+import logo from '../assets/brand/logo-mbc.png';
+
+const HEX = {
+  ink: '#0B0908',
+  charcoal: '#1A1614',
+  concrete: '#3A332D',
+  oxblood: '#6E1E25',
+  oxbloodLight: '#8E2A32',
+  clubRed: '#C80F2E',
+  cream: '#E8DCCB',
+  gold: '#D8A25E',
+  muted: '#A89F94',
+  white: '#FFFFFF',
+} as const;
+
+type Pair = { label: string; fg: string; bg: string; note?: string };
+type Swatch = { name: string; token: string; oklch: string; hex: string; role: string; pairs: Pair[] };
+
+const swatches: Swatch[] = [
+  { name: 'Encre', token: '--color-ink', oklch: 'oklch(14.2% 0.004 50.5)', hex: HEX.ink, role: 'Fond principal',
+    pairs: [{ label: 'Crème sur encre', fg: HEX.cream, bg: HEX.ink }] },
+  { name: 'Charbon', token: '--color-charcoal', oklch: 'oklch(20.4% 0.008 48.3)', hex: HEX.charcoal, role: 'Fond secondaire, cartes',
+    pairs: [{ label: 'Crème sur charbon', fg: HEX.cream, bg: HEX.charcoal }] },
+  { name: 'Béton', token: '--color-concrete', oklch: 'oklch(32.6% 0.014 62.9)', hex: HEX.concrete, role: 'Bordures, séparateurs',
+    pairs: [{ label: 'Béton sur encre', fg: HEX.concrete, bg: HEX.ink, note: 'filets uniquement' }] },
+  { name: 'Bordeaux', token: '--color-oxblood', oklch: 'oklch(36.6% 0.112 19.9)', hex: HEX.oxblood, role: 'Couleur signature, aplats',
+    pairs: [
+      { label: 'Bordeaux sur encre', fg: HEX.oxblood, bg: HEX.ink, note: 'jamais pour du texte' },
+      { label: 'Crème sur bordeaux', fg: HEX.cream, bg: HEX.oxblood },
+    ] },
+  { name: 'Bordeaux clair', token: '--color-oxblood-light', oklch: 'oklch(44.1% 0.134 20.2)', hex: HEX.oxbloodLight, role: 'Survols, aplats',
+    pairs: [{ label: 'Crème sur bordeaux clair', fg: HEX.cream, bg: HEX.oxbloodLight }] },
+  { name: 'Rouge club', token: '--color-club-red', oklch: 'oklch(53% 0.208 22.2)', hex: HEX.clubRed, role: 'Numéros, CTA principal, bandeau Important',
+    pairs: [
+      { label: 'Rouge sur encre', fg: HEX.clubRed, bg: HEX.ink, note: 'grands textes' },
+      { label: 'Blanc sur rouge', fg: HEX.white, bg: HEX.clubRed },
+      { label: 'Crème sur rouge', fg: HEX.cream, bg: HEX.clubRed, note: 'grands textes' },
+    ] },
+  { name: 'Crème', token: '--color-cream', oklch: 'oklch(90% 0.026 76.8)', hex: HEX.cream, role: 'Texte principal, bandes',
+    pairs: [{ label: 'Crème sur encre', fg: HEX.cream, bg: HEX.ink }] },
+  { name: 'Or', token: '--color-gold', oklch: 'oklch(74.9% 0.107 71.3)', hex: HEX.gold, role: 'Lumière, accents, focus',
+    pairs: [{ label: 'Or sur encre', fg: HEX.gold, bg: HEX.ink }] },
+  { name: 'Gris chaud', token: '--color-muted', oklch: 'oklch(70.7% 0.019 73)', hex: HEX.muted, role: 'Texte secondaire',
+    pairs: [{ label: 'Gris sur encre', fg: HEX.muted, bg: HEX.ink }] },
+];
+
+const swatchesWithRatios = swatches.map((s) => ({
+  ...s,
+  pairs: s.pairs.map((p) => {
+    const ratio = contrastRatio(p.fg, p.bg);
+    return { ...p, ratio: formatRatio(ratio), level: wcagLevel(ratio) };
+  }),
+}));
+
+const scale = [
+  { token: '--text-hero', use: 'Titre du hero', value: 'clamp(4.25rem, 14vw, 15rem)', cls: 'text-hero' },
+  { token: '--text-4xl', use: 'Titre de page', value: 'clamp(3.5rem, 2.2rem + 6.5vw, 8rem)', cls: 'text-4xl' },
+  { token: '--text-3xl', use: 'Titre de section (h2)', value: 'clamp(2.5rem, 1.85rem + 3.2vw, 4.75rem)', cls: 'text-3xl' },
+  { token: '--text-2xl', use: 'Sous-titre (h3)', value: 'clamp(1.75rem, 1.45rem + 1.5vw, 2.75rem)', cls: 'text-2xl' },
+  { token: '--text-xl', use: 'Petit titre', value: 'clamp(1.375rem, 1.22rem + 0.75vw, 1.875rem)', cls: 'text-xl' },
+];
+
+const bodyScale = [
+  { token: '--text-lg', use: 'Chapeau', value: 'clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem)', cls: 'text-lg' },
+  { token: '--text-base', use: 'Texte courant', value: 'clamp(1rem, 0.96rem + 0.2vw, 1.125rem)', cls: 'text-base' },
+  { token: '--text-sm', use: 'Notes, légendes', value: 'clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem)', cls: 'text-sm' },
+];
+
+const weights = [100, 300, 500, 700, 900];
+
+const motion = [
+  { token: '--ease-jab', value: 'cubic-bezier(0.16, 1, 0.3, 1)', use: 'Entrées : rapide, arrivée douce' },
+  { token: '--ease-guard', value: 'cubic-bezier(0.65, 0, 0.35, 1)', use: 'Transitions de section' },
+  { token: '--dur-fast', value: '0.35s', use: 'Micro-interactions' },
+  { token: '--dur-base', value: '0.7s', use: 'Apparitions' },
+  { token: '--dur-slow', value: '1.2s', use: 'Grands mouvements' },
+  { token: '--stagger', value: '0.06s', use: 'Décalage entre éléments' },
+];
+
+const toc = [
+  { id: 'palette', label: 'Palette' },
+  { id: 'typographie', label: 'Typographie' },
+  { id: 'boutons', label: 'Boutons' },
+  { id: 'titres', label: 'Titres de section' },
+  { id: 'cartes', label: 'Cartes de cours' },
+  { id: 'inscription', label: 'Inscription' },
+  { id: 'logo', label: 'Logo' },
+  { id: 'mouvement', label: 'Mouvement' },
+];
+---
+
+<BaseLayout
+  title="Design system"
+  description="Référence interne du design system du Martinez Boxing Club : couleurs, typographies, boutons et composants."
+  noindex
+>
+  <!-- Opening: hero type specimen on the real hero photo -->
+  <section class="opening" aria-labelledby="sg-title">
+    <Picture
+      src={heroImage}
+      alt="Jeune boxeur en garde, éclairé par la lumière chaude d’une fenêtre de salle"
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[640, 1024, 1440, 1672]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="opening-img"
+    />
+    <div class="vignette"></div>
+    <div class="opening-fade"></div>
+    <div class="light-shaft"></div>
+    <div class="page-container opening-content">
+      <p class="opening-kicker">Design system, « Lumière de salle »</p>
+      <h1 id="sg-title" class="opening-title">Martinez<br />Boxing<br />Club</h1>
+      <p class="opening-lede">
+        Les couleurs, les typographies et les composants du site. Chaque page se construit à partir de ces pièces.
+      </p>
+    </div>
+  </section>
+
+  <div class="page-container sg-layout">
+    <nav class="sg-toc" aria-label="Sommaire du design system">
+      <ol>
+        {toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="sg-content">
+      <!-- Palette -->
+      <section id="palette" class="sg-section" aria-labelledby="h-palette">
+        <h2 id="h-palette" class="sg-heading">Palette</h2>
+        <p class="sg-lede">
+          Neuf couleurs, toutes en OKLCH. Ratios de contraste WCAG calculés au build à partir des valeurs hexadécimales de
+          référence. Le texte courant exige 4,5:1 ; les grands textes (24 px, ou 19 px en gras) exigent 3:1.
+        </p>
+        <ul class="swatches">
+          {swatchesWithRatios.map((s) => (
+            <li class="swatch">
+              <div class="chip" style={`background: var(${s.token})`}></div>
+              <div class="swatch-body">
+                <p class="swatch-name">{s.name}</p>
+                <p class="swatch-role">{s.role}</p>
+                <dl class="swatch-codes">
+                  <div><dt>Token</dt><dd><code>{s.token}</code></dd></div>
+                  <div><dt>OKLCH</dt><dd><code>{s.oklch}</code></dd></div>
+                  <div><dt>Hex</dt><dd><code>{s.hex}</code></dd></div>
+                </dl>
+                <ul class="pairs">
+                  {s.pairs.map((p) => (
+                    <li class="pair">
+                      <span class="pair-sample" style={`color:${p.fg};background:${p.bg}`} aria-hidden="true">Aa</span>
+                      <span class="pair-label">{p.label}</span>
+                      <span class="pair-ratio">{p.ratio}</span>
+                      <span class={`pair-level ${p.level === 'AA' ? 'is-aa' : p.level === 'AA grands textes' ? 'is-large' : 'is-deco'}`}>
+                        {p.note ?? p.level}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Typography -->
+      <section id="typographie" class="sg-section" aria-labelledby="h-typo">
+        <h2 id="h-typo" class="sg-heading">Typographie</h2>
+
+        <div class="specimens">
+          <article class="specimen specimen--display">
+            <p class="specimen-meta">Big Shoulders Display, variable 100 à 900. Titres, en capitales.</p>
+            <p class="specimen-display">Progression, respect, transmission</p>
+            <ul class="weights" aria-label="Axe de graisse">
+              {weights.map((w) => (
+                <li style={`font-weight:${w}`}><span>Boxe</span><small>{w}</small></li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="specimen">
+            <p class="specimen-meta">Instrument Serif italique. Réservée aux mots chargés d’émotion, en or.</p>
+            <p class="specimen-serif">la transmission, ensemble</p>
+          </article>
+
+          <article class="specimen">
+            <p class="specimen-meta">Instrument Sans, variable. Texte courant.</p>
+            <p class="specimen-sans">
+              Les entraînements ont lieu au {club.venue.name}, le mercredi de 16 h 00 à 18 h 00 et le samedi de 10 h 00 à
+              12 h 00. Les jeunes sont entraînés par {club.coach.name}, ancien boxeur professionnel, dans un club affilié
+              à la FFBoxe.
+            </p>
+          </article>
+        </div>
+
+        <h3 class="sg-subheading">Échelle des titres</h3>
+        <ul class="scale">
+          {scale.map((s) => (
+            <li class="scale-row">
+              <div class="scale-meta">
+                <code>{s.token}</code>
+                <span>{s.use}</span>
+                <code class="scale-value">{s.value}</code>
+              </div>
+              <p class={`scale-sample ${s.cls}`}>{s.cls === 'text-hero' ? 'Team' : 'Le club'}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="sg-subheading">Texte</h3>
+        <ul class="scale">
+          {bodyScale.map((s) => (
+            <li class="scale-row">
+              <div class="scale-meta">
+                <code>{s.token}</code>
+                <span>{s.use}</span>
+                <code class="scale-value">{s.value}</code>
+              </div>
+              <p class={`scale-sample-body ${s.cls}`}>
+                Un dossier complet est obligatoire pour accéder au ring.
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="sg-subheading">Titre avec accent éditorial</h3>
+        <p class="accent-demo">Transmettre, <em class="accent">ensemble</em></p>
+      </section>
+
+      <!-- Buttons -->
+      <section id="boutons" class="sg-section" aria-labelledby="h-buttons">
+        <h2 id="h-buttons" class="sg-heading">Boutons</h2>
+        <p class="sg-lede">
+          Primaire : rouge club, texte blanc (5,9:1), un seul par écran. Secondaire : crème, texte encre (14,7:1).
+          Cibles d’au moins 48 px de haut.
+        </p>
+
+        <div class="btn-live">
+          <Button href={url('/inscription')} size="lg">Inscrire mon enfant</Button>
+          <Button variant="secondary" href={url(club.flyerPdf)} download size="lg">Télécharger le flyer (PDF)</Button>
+        </div>
+
+        <table class="states">
+          <caption class="sr-only">États des boutons</caption>
+          <thead>
+            <tr><th scope="col"></th><th scope="col">Repos</th><th scope="col">Survol</th><th scope="col">Focus</th><th scope="col">Actif</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Primaire</th>
+              <td><Button tabindex="-1" aria-hidden="true">Inscription</Button></td>
+              <td><Button forceState="hover" tabindex="-1" aria-hidden="true">Inscription</Button></td>
+              <td><Button forceState="focus" tabindex="-1" aria-hidden="true">Inscription</Button></td>
+              <td><Button forceState="active" tabindex="-1" aria-hidden="true">Inscription</Button></td>
+            </tr>
+            <tr>
+              <th scope="row">Secondaire</th>
+              <td><Button variant="secondary" tabindex="-1" aria-hidden="true">Contact</Button></td>
+              <td><Button variant="secondary" forceState="hover" tabindex="-1" aria-hidden="true">Contact</Button></td>
+              <td><Button variant="secondary" forceState="focus" tabindex="-1" aria-hidden="true">Contact</Button></td>
+              <td><Button variant="secondary" forceState="active" tabindex="-1" aria-hidden="true">Contact</Button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section titles -->
+      <section id="titres" class="sg-section" aria-labelledby="h-titles">
+        <h2 id="h-titles" class="sg-heading">Titres de section</h2>
+        <p class="sg-lede">
+          Repris du flyer : numéro en rouge club (grand texte uniquement) et filet épais. À réserver aux suites
+          réelles, comme les trois blocs du flyer (dossier, tarif, entraînements).
+        </p>
+        <div class="title-demo">
+          <SectionTitle number="01" as="h3">Dossier</SectionTitle>
+        </div>
+      </section>
+
+      <!-- Course cards -->
+      <section id="cartes" class="sg-section" aria-labelledby="h-cards">
+        <h2 id="h-cards" class="sg-heading">Cartes de cours</h2>
+        <p class="sg-lede">
+          Photo plein cadre au format 4:5. La photo portrait de la boxe féminine est recadrée en{' '}
+          <code>object-position: center 30%</code>.
+        </p>
+        <div class="cards">
+          <CourseCard
+            slug="mini-boxe"
+            title="Mini-boxe"
+            ages="6 à 9 ans"
+            image={miniBoxe}
+            alt="Une fillette frappe dans les pattes d’ours tenues par le coach, sous le regard souriant de trois enfants"
+            href={url('/cours/mini-boxe')}
+          />
+          <CourseCard
+            slug="boxe-feminine"
+            title="Boxe féminine"
+            ages="Jeunes boxeuses"
+            image={boxeFeminine}
+            alt="Portrait d’une jeune boxeuse de Guyane, gants aux poings, dans la lumière de la salle"
+            href={url('/cours/boxe-feminine')}
+            imagePosition="center 30%"
+          />
+        </div>
+      </section>
+
+      <!-- Registration -->
+      <section id="inscription" class="sg-section" aria-labelledby="h-registration">
+        <h2 id="h-registration" class="sg-heading">Inscription</h2>
+        <p class="sg-lede">Bandeau obligatoire, checklist cochable (sans JavaScript, rien n’est envoyé) et bloc tarif.</p>
+        <ImportantNotice />
+        <div class="registration-grid">
+          <RegistrationChecklist idPrefix="sg-dossier" />
+          <PriceBlock />
+        </div>
+      </section>
+
+      <!-- Logo -->
+      <section id="logo" class="sg-section" aria-labelledby="h-logo">
+        <h2 id="h-logo" class="sg-heading">Logo</h2>
+        <p class="sg-lede">
+          Écusson officiel, jamais redessiné ni déformé. Header : 48 px de haut maximum. Grand format : 260 px de large
+          maximum pour rester net.
+        </p>
+        <div class="logos">
+          <figure class="logo-tile logo-tile--ink">
+            <Image src={logo} alt="Écusson du Martinez Boxing Club sur fond encre" width={220} densities={[1, 2]} />
+            <figcaption>Sur encre</figcaption>
+          </figure>
+          <figure class="logo-tile logo-tile--cream">
+            <Image src={logo} alt="Écusson du Martinez Boxing Club sur fond crème" width={220} densities={[1, 2]} />
+            <figcaption>Sur crème</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Motion -->
+      <section id="mouvement" class="sg-section" aria-labelledby="h-motion">
+        <h2 id="h-motion" class="sg-heading">Mouvement</h2>
+        <p class="sg-lede">
+          Tokens prêts pour l’étape motion. Aucune animation n’est active à ce stade. Avec{' '}
+          <code>prefers-reduced-motion</code>, seuls des fondus de 0,2 s au plus sont conservés.
+        </p>
+        <table class="tokens">
+          <caption class="sr-only">Tokens de mouvement</caption>
+          <thead><tr><th scope="col">Token</th><th scope="col">Valeur</th><th scope="col">Usage</th></tr></thead>
+          <tbody>
+            {motion.map((m) => (
+              <tr><td><code>{m.token}</code></td><td><code>{m.value}</code></td><td>{m.use}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Opening */
+  .opening {
+    position: relative;
+    display: grid;
+    min-height: min(88svh, 56rem);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .opening > :global(picture),
+  .opening-img {
+    position: absolute;
+    inset: 0;
+  }
+  .opening :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+  }
+  .opening-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--color-ink) 88%, transparent) 0%,
+      color-mix(in oklch, var(--color-ink) 50%, transparent) 40%,
+      transparent 65%
+    ),
+    linear-gradient(to top, var(--color-ink) 0%, transparent 30%);
+  }
+  .opening-content {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    padding-block: var(--spacing-block);
+  }
+  .opening-kicker {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-xl);
+    color: var(--color-gold);
+  }
+  .opening-title {
+    margin-top: 0.5rem;
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .opening-lede {
+    margin-top: 1.5rem;
+    max-width: 34ch;
+    font-size: var(--text-lg);
+    color: var(--color-cream);
+  }
+
+  /* Layout */
+  .sg-layout {
+    display: grid;
+    gap: 2rem;
+    padding-top: var(--spacing-block);
+  }
+  .sg-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 1rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .sg-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-size: var(--text-sm);
+  }
+  .sg-toc a:hover {
+    color: var(--color-gold);
+  }
+  .sg-content {
+    min-width: 0;
+  }
+  .sg-section {
+    padding-block: var(--spacing-block);
+    scroll-margin-top: 5rem;
+  }
+  .sg-section + .sg-section {
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .sg-heading {
+    font-size: var(--text-3xl);
+  }
+  .sg-subheading {
+    margin-top: var(--spacing-block);
+    margin-bottom: 1.25rem;
+    font-size: var(--text-xl);
+  }
+  .sg-lede {
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+    max-width: 62ch;
+    color: var(--color-muted);
+  }
+  code {
+    font-family: var(--font-sans);
+    font-size: 0.9em;
+    color: var(--color-cream);
+  }
+
+  @media (min-width: 64rem) {
+    .sg-layout {
+      grid-template-columns: 11rem 1fr;
+      gap: 4rem;
+    }
+    .sg-toc {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+      padding-top: var(--spacing-block);
+    }
+    .sg-toc ol {
+      flex-direction: column;
+      border-bottom: 0;
+      border-left: var(--rule-thin) solid var(--color-concrete);
+      padding: 0 0 0 1rem;
+    }
+  }
+
+  /* Palette */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+    border-left: var(--rule-thin) solid var(--color-concrete);
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-ink);
+    border-right: var(--rule-thin) solid var(--color-concrete);
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .chip {
+    height: 7rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .swatch-body {
+    padding: 1.1rem 1.1rem 1.25rem;
+  }
+  .swatch-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .swatch-role {
+    margin-top: 0.3rem;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .swatch-codes {
+    margin-top: 0.9rem;
+    font-size: var(--text-xs);
+  }
+  .swatch-codes div {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+  }
+  .swatch-codes dt {
+    color: var(--color-muted);
+  }
+  .swatch-codes dd {
+    margin: 0;
+  }
+  .pairs {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0.75rem 0 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr auto;
+    grid-template-areas: 'sample label ratio' 'sample level level';
+    column-gap: 0.65rem;
+    align-items: center;
+    font-size: var(--text-xs);
+  }
+  .pair-sample {
+    grid-area: sample;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    border: var(--rule-thin) solid var(--color-concrete);
+  }
+  .pair-label {
+    grid-area: label;
+  }
+  .pair-ratio {
+    grid-area: ratio;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pair-level {
+    grid-area: level;
+    color: var(--color-muted);
+  }
+  .pair-level.is-aa {
+    color: var(--color-gold);
+  }
+
+  /* Typography */
+  .specimens {
+    display: grid;
+    gap: 1px;
+    background: var(--color-concrete);
+    border: var(--rule-thin) solid var(--color-concrete);
+  }
+  .specimen {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    background: var(--color-ink);
+  }
+  .specimen-meta {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    margin-bottom: 1rem;
+  }
+  .specimen-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-4xl);
+    line-height: 0.88;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .weights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.25rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+  .weights li {
+    display: grid;
+  }
+  .weights span {
+    font-size: var(--text-2xl);
+    line-height: 1;
+  }
+  .weights small {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .specimen-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-3xl);
+    line-height: 1;
+    color: var(--color-gold);
+  }
+  .specimen-sans {
+    max-width: 60ch;
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
+  .scale {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .scale-row {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+    min-width: 0;
+  }
+  .scale-meta {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .scale-value {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .scale-sample {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .scale-sample.text-hero {
+    font-weight: 900;
+  }
+  .scale-sample-body {
+    max-width: 60ch;
+  }
+  .accent-demo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-4xl);
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+  @media (min-width: 48rem) {
+    .scale-row {
+      grid-template-columns: 14rem 1fr;
+      align-items: center;
+    }
+  }
+
+  /* Buttons */
+  .btn-live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .states {
+    display: block;
+    overflow-x: auto;
+    margin-top: 2.5rem;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .states th,
+  .states td {
+    padding: 1rem 1.25rem 1rem 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .states thead th {
+    color: var(--color-muted);
+    font-weight: 500;
+    font-family: var(--font-sans);
+    text-transform: none;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .states tbody th {
+    font-family: var(--font-sans);
+    text-transform: none;
+    font-weight: 600;
+  }
+
+  /* Section titles */
+  .title-demo {
+    max-width: 44rem;
+  }
+
+  /* Cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+    max-width: 48rem;
+  }
+
+  /* Registration */
+  .registration-grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 72rem) {
+    .registration-grid {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  /* Logo */
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1px;
+    max-width: 44rem;
+    background: var(--color-concrete);
+    border: var(--rule-thin) solid var(--color-concrete);
+  }
+  .logo-tile {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 2rem;
+  }
+  .logo-tile img {
+    width: 220px;
+    height: auto;
+  }
+  .logo-tile--ink {
+    background: var(--color-ink);
+  }
+  .logo-tile--cream {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .logo-tile figcaption {
+    font-size: var(--text-sm);
+  }
+
+  /* Motion tokens */
+  .tokens {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .tokens th,
+  .tokens td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    text-align: left;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+    vertical-align: top;
+  }
+  .tokens th {
+    color: var(--color-muted);
+    font-weight: 500;
+    font-family: var(--font-sans);
+    text-transform: none;
+  }
+  .tokens td:nth-child(2) code {
+    overflow-wrap: anywhere;
+  }
+</style>

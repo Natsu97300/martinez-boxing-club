@@ -1,0 +1,235 @@
+---
+/**
+ * Site header — static at this stage (shrink-on-scroll comes with the motion step).
+ * Mobile menu uses the native Popover API: works without JavaScript.
+ */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-mbc.png';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+const nav = [
+  { label: 'Le club', href: url('/club') },
+  { label: 'Les cours', href: url('/cours') },
+  { label: 'Galas', href: url('/galas') },
+  { label: 'Le projet', href: url('/projet') },
+  { label: 'Soutenir', href: url('/soutenir') },
+  { label: 'Contact', href: url('/contact') },
+];
+const current = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="page-container bar">
+    <a class="brand" href={url('/')} aria-label={`${club.name}, accueil`}>
+      <Image src={logo} alt="" width={45} height={48} loading="eager" class="brand-logo" />
+      <span class="brand-name" aria-hidden="true">Martinez<br />Boxing Club</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Navigation principale">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="cta" href={url('/inscription')}>Inscription</a>
+      <button class="menu-toggle" type="button" popovertarget="menu-mobile" aria-label="Ouvrir le menu">
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <div id="menu-mobile" popover class="menu-mobile">
+    <div class="page-container menu-inner">
+      <button class="menu-close" type="button" popovertarget="menu-mobile" popovertargetaction="hide">
+        Fermer
+      </button>
+      <nav aria-label="Navigation mobile">
+        <ul>
+          {nav.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+          <li><a href={url('/inscription')} class="menu-cta">Inscription</a></li>
+        </ul>
+      </nav>
+      <p class="menu-contact">
+        <a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a>
+      </p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in oklch, var(--color-ink) 94%, transparent);
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 4.5rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    margin-right: auto;
+    min-height: 44px;
+  }
+  .brand-logo {
+    height: 48px;
+    width: auto;
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.125rem;
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-desktop {
+    display: none;
+  }
+  .nav-desktop ul {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-desktop a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--color-cream);
+    background: linear-gradient(var(--color-gold), var(--color-gold)) left bottom 10px / 0 1px no-repeat;
+    transition: background-size var(--dur-fast) var(--ease-jab), color var(--dur-fast);
+  }
+  .nav-desktop a:hover,
+  .nav-desktop a[aria-current='page'] {
+    color: var(--color-gold);
+    background-size: 100% 1px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .cta {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    background: var(--color-club-red);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+    transition: background-color var(--dur-fast) var(--ease-jab);
+  }
+  .cta:hover {
+    background: color-mix(in oklch, var(--color-club-red) 82%, var(--color-ink));
+  }
+
+  .menu-toggle,
+  .menu-close {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1rem;
+    background: transparent;
+    color: var(--color-cream);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* Fullscreen overlay (staggered links come with the motion step) */
+  .menu-mobile {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+  .menu-inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-block: 1rem 2rem;
+  }
+  .menu-close {
+    align-self: flex-end;
+  }
+  .menu-mobile ul {
+    list-style: none;
+    margin: auto 0;
+    padding: 0;
+  }
+  .menu-mobile li a {
+    display: block;
+    padding-block: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-3xl);
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .menu-mobile li a:hover {
+    color: var(--color-gold);
+  }
+  .menu-mobile .menu-cta {
+    color: var(--color-club-red);
+  }
+  .menu-contact {
+    font-size: var(--text-lg);
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 64rem) {
+    .nav-desktop {
+      display: block;
+    }
+    .cta {
+      display: inline-flex;
+    }
+    .menu-toggle {
+      display: none;
+    }
+  }
+</style>

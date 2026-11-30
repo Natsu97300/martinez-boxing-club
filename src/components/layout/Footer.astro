@@ -1,0 +1,144 @@
+---
+/** Site footer — full crest, practical info, legal line. Static at this stage. */
+import { Image } from 'astro:assets';
+import logo from '../../assets/brand/logo-mbc.png';
+import { club, TO_COMPLETE } from '../../data/club';
+import { url } from '../../lib/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="page-container grid">
+    <div class="crest">
+      <Image
+        src={logo}
+        alt={`Écusson du ${club.name} : boxeur en capuche rouge, drapeaux de la France, de la Guyane et de la République dominicaine, couronne de laurier`}
+        width={200}
+        densities={[1, 2]}
+        loading="lazy"
+      />
+      <p class="closing">{club.closing}</p>
+    </div>
+
+    <div class="col">
+      <h2 class="col-title">S’entraîner</h2>
+      <address>
+        {club.venue.name}<br />
+        {club.venue.street}, {club.venue.city}
+      </address>
+      <ul class="slots">
+        {club.training.map((slot) => (
+          <li><span>{slot.dayLabel}</span> {slot.label}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="col">
+      <h2 class="col-title">Nous joindre</h2>
+      <ul class="links">
+        <li><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></li>
+        <li><a href={`mailto:${club.contact.email}`}>{club.contact.email}</a></li>
+        <li class="todo">Réseaux sociaux {TO_COMPLETE}</li>
+      </ul>
+    </div>
+
+    <div class="legal">
+      <p>
+        {club.name}, {club.legal.status.toLowerCase()}, affiliée à la {club.federation.shortName}.
+        RNA {club.legal.rna}.
+      </p>
+      <p>
+        <a href={url('/mentions-legales')}>Mentions légales</a>
+        <span aria-hidden="true">/</span>
+        © {year} {club.name}
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--spacing-section);
+    border-top: var(--rule-thick) solid var(--color-cream);
+    background: var(--color-ink);
+    padding-block: var(--spacing-block) 2rem;
+  }
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .crest img {
+    width: min(200px, 60vw);
+    height: auto;
+  }
+  .closing {
+    margin-top: 1.25rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--color-gold);
+    max-width: 22ch;
+  }
+  .col-title {
+    font-size: var(--text-xl);
+    margin-bottom: 1rem;
+  }
+  address {
+    font-style: normal;
+    color: var(--color-cream);
+  }
+  .slots,
+  .links {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  .slots li span {
+    display: inline-block;
+    min-width: 6rem;
+    color: var(--color-muted);
+  }
+  .links li + li {
+    margin-top: 0.25rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .links a:hover {
+    color: var(--color-gold);
+  }
+  .todo {
+    color: var(--color-muted);
+  }
+  .legal {
+    padding-top: 1.5rem;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .legal p + p {
+    margin-top: 0.5rem;
+  }
+  .legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .legal span {
+    margin-inline: 0.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      column-gap: 3rem;
+    }
+    .legal {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

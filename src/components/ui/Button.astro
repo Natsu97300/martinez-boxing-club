@@ -1,0 +1,111 @@
+---
+/**
+ * Button / link-button.
+ * primary: club red + white text (5.9:1). secondary: cream + ink text (14.7:1).
+ * `forceState` is for the styleguide only (shows hover/focus/active statically).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary';
+type ForcedState = 'hover' | 'focus' | 'active';
+
+type Props = {
+  variant?: Variant;
+  href?: string;
+  forceState?: ForcedState;
+  size?: 'md' | 'lg';
+} & Omit<HTMLAttributes<'a'> & HTMLAttributes<'button'>, 'class'> & { class?: string };
+
+const { variant = 'primary', href, forceState, size = 'md', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, forceState && `is-${forceState}`, className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 48px;
+    padding: 0.7em 1.6em 0.65em;
+    border: 0;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-jab),
+      color var(--dur-fast) var(--ease-jab),
+      box-shadow var(--dur-fast) var(--ease-jab);
+  }
+  .btn--lg {
+    min-height: 60px;
+    font-size: 1.375rem;
+  }
+
+  .btn--primary {
+    background: var(--color-club-red);
+    color: var(--color-white);
+  }
+  .btn--primary:hover,
+  .btn--primary.is-hover {
+    background: color-mix(in oklch, var(--color-club-red) 80%, var(--color-ink));
+  }
+  .btn--primary:active,
+  .btn--primary.is-active {
+    background: color-mix(in oklch, var(--color-club-red) 66%, var(--color-ink));
+  }
+
+  .btn--secondary {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+  .btn--secondary:hover,
+  .btn--secondary.is-hover {
+    background: var(--color-gold);
+  }
+  .btn--secondary:active,
+  .btn--secondary.is-active {
+    background: color-mix(in oklch, var(--color-gold) 82%, var(--color-ink));
+  }
+
+  .btn:focus-visible,
+  .btn.is-focus {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  .btn--secondary:focus-visible,
+  .btn--secondary.is-focus {
+    outline-offset: 4px;
+  }
+
+  /* Press feedback only when motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn {
+      transition-property: background-color, color, box-shadow, transform;
+    }
+    .btn:active,
+    .btn.is-active {
+      transform: translateY(2px);
+    }
+  }
+</style>

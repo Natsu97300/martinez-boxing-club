@@ -1,0 +1,197 @@
+---
+/**
+ * Registration file checklist — interactive, no JavaScript, nothing sent or stored.
+ * Progress is counted with CSS counters on checked boxes.
+ */
+import { club } from '../../data/club';
+
+interface Props {
+  idPrefix?: string;
+}
+const { idPrefix = 'dossier' } = Astro.props;
+const total = club.registrationFile.length;
+---
+
+<fieldset class="checklist">
+  <legend class="legend">Le dossier d’inscription</legend>
+  <p class="hint">Cochez chaque pièce prête. Cette liste sert d’aide-mémoire : rien n’est enregistré ni envoyé.</p>
+
+  <ol class="items">
+    {club.registrationFile.map((item, index) => {
+      const id = `${idPrefix}-${item.id}`;
+      return (
+        <li class="item">
+          <input type="checkbox" id={id} class="box" />
+          <label for={id} class="label">
+            <span class="index" aria-hidden="true">{index + 1}</span>
+            <span class="text">
+              <span class="title">{item.title}</span>
+              <span class="detail">{item.detail}</span>
+            </span>
+          </label>
+          {'forms' in item && item.forms && (
+            <div class="forms">
+              <a href={club.ffboxeFormsUrl} target="_blank" rel="noopener">
+                Formulaires officiels sur le site de la FFBoxe
+                <span class="sr-only">(nouvel onglet)</span>
+              </a>
+              <ul>
+                {item.forms.map((form) => <li>{form.label}</li>)}
+              </ul>
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+
+  <p class="progress" aria-hidden="true"><span class="count"></span> pièces prêtes sur {total}</p>
+</fieldset>
+
+<style>
+  .checklist {
+    counter-reset: ready;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .legend {
+    padding: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-2xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .hint {
+    margin-top: 0.75rem;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    max-width: 52ch;
+  }
+
+  .items {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .item {
+    position: relative;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .item:has(.box:checked) {
+    counter-increment: ready;
+  }
+
+  /* Native checkbox kept for a11y, visually replaced by the index square */
+  .box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .forms {
+    position: relative;
+    z-index: 1;
+  }
+
+  .label {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1rem;
+    cursor: pointer;
+  }
+  .index {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--color-muted);
+    transition:
+      background-color var(--dur-fast) var(--ease-jab),
+      border-color var(--dur-fast) var(--ease-jab),
+      color var(--dur-fast) var(--ease-jab);
+  }
+  .title {
+    display: block;
+    font-weight: 600;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+  .detail {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--color-muted);
+    max-width: 58ch;
+  }
+
+  .item:hover .index {
+    border-color: var(--color-muted);
+  }
+  .box:focus-visible + .label .index {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  .box:checked + .label .index {
+    background: var(--color-oxblood);
+    border-color: var(--color-oxblood-light);
+    color: transparent;
+    position: relative;
+  }
+  /* Check mark drawn in CSS */
+  .box:checked + .label .index::after {
+    content: '';
+    position: absolute;
+    width: 0.7rem;
+    height: 1.25rem;
+    border: solid var(--color-cream);
+    border-width: 0 3px 3px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .box:checked + .label .title {
+    color: var(--color-gold);
+  }
+
+  .forms {
+    padding: 0 0 1rem 3.75rem;
+    font-size: var(--text-sm);
+  }
+  .forms a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .forms ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  .progress {
+    margin-top: 1.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .count::before {
+    content: counter(ready);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    color: var(--color-cream);
+    margin-right: 0.15em;
+  }
+</style>

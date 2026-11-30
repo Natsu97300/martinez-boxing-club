@@ -1,0 +1,31 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.*
+
+# macOS-specific files
+.DS_Store
+
+# editors / local tooling
+.idea/
+.claude/settings.local.json
+
+# source material kept outside the repo (copies live in src/assets and public/)
+Photos frontend/
+Logo MBC - provisoire (extrait du flyer).png
+
+# local review screenshots
+captures/

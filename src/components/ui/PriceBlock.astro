@@ -1,0 +1,92 @@
+---
+/** Annual price block, flyer style: oversized « 100 € ». Values from club.ts. */
+import { club } from '../../data/club';
+---
+
+<div class="price">
+  <p class="amount">
+    <span class="figure">{club.pricing.amount}</span><span class="currency">€</span>
+    <span class="period">{club.pricing.period}</span>
+  </p>
+  <dl class="meta">
+    <div>
+      <dt>Comprend</dt>
+      <dd>{club.pricing.note} {club.licences.issuer} {club.licences.types.map((t) => t.code).join(' ou ')}</dd>
+    </div>
+    <div>
+      <dt>Règlement</dt>
+      <dd>{club.paymentMethods.join(', ')}</dd>
+    </div>
+    <div>
+      <dt>Inscriptions</dt>
+      <dd>{club.registrationPeriod}</dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  .price {
+    position: relative;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+  }
+  .amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 0.2em;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: var(--text-price--line-height);
+  }
+  .figure {
+    font-weight: 900;
+    font-size: var(--text-price);
+    letter-spacing: -0.03em;
+    color: var(--color-cream);
+    font-variant-numeric: tabular-nums;
+  }
+  .currency {
+    font-weight: 700;
+    font-size: calc(var(--text-price) * 0.42);
+    color: var(--color-gold);
+    margin-top: 0.08em;
+  }
+  .period {
+    flex-basis: 100%;
+    margin-top: 0.6rem;
+    font-weight: 700;
+    font-size: var(--text-2xl);
+    letter-spacing: 0.02em;
+    color: var(--color-cream);
+  }
+  .meta {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .meta div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+  }
+  dt {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding-top: 0.15em;
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 26rem) {
+    .meta div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>

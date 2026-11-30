@@ -1,0 +1,45 @@
+---
+/**
+ * Numbered section title, flyer style: big club-red number + thick rule.
+ * Number in club red is ≥ 24px (large text only, 3.4:1 on ink).
+ * The « La bande » wipe will be added in the motion step.
+ */
+interface Props {
+  number: string;
+  as?: 'h2' | 'h3';
+  id?: string;
+}
+const { number, as: Tag = 'h2', id } = Astro.props;
+---
+
+<div class="section-title">
+  <span class="number" aria-hidden="true">{number}</span>
+  <Tag class="title" id={id}>
+    <span class="sr-only">{number}. </span><slot />
+  </Tag>
+</div>
+
+<style>
+  .section-title {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    column-gap: clamp(0.75rem, 0.5rem + 1.5vw, 1.75rem);
+    padding-bottom: 0.9rem;
+    border-bottom: var(--rule-thick) solid var(--color-cream);
+  }
+  .number {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--text-4xl);
+    line-height: 0.78;
+    color: var(--color-club-red);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .title {
+    font-size: var(--text-3xl);
+    line-height: 0.9;
+    padding-bottom: 0.05em;
+  }
+</style>
