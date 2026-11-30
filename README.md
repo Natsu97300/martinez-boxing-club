@@ -77,7 +77,7 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [ ] Prochains galas (dates, lieux)
 - [x] Logos des partenaires : fournis (CTG, Préfet de la Guyane, Ville de Cayenne, Ville de Matoury, 2ter Habitat) — liens vers leurs sites [À COMPLÉTER] si souhaités
 - [x] Handiboxe et aide aux devoirs : confirmées (le club recherche des enseignants bénévoles)
-- [ ] Description détaillée de chaque cours (`src/content/cours/*.md`)
+- [x] Description détaillée de chaque cours : fournie pour les cinq cours (`src/content/cours/*.md`)
 - [ ] Code postal du Complexe sportif Arsène Saïbou à confirmer (97300 supposé)
 - [x] Texte BEA / Amateur : validé par le club
 - [x] Modalités de don : fournies (chèque, espèces, virement sur demande, en nature, bénévolat ; réduction d'impôt de 66 %)

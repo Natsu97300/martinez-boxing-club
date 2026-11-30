@@ -9,4 +9,10 @@ status: propose
 summary: Les bases techniques de la boxe anglaise, apprises pas à pas.
 ---
 
-[À COMPLÉTER] Description détaillée à rédiger et à faire valider par le club.
+L’école de boxe apprend aux jeunes les bases techniques de la boxe anglaise, pas à pas. La garde, les déplacements, les coups droits, les esquives : chaque geste est expliqué, répété et corrigé.
+
+Les jeunes travaillent seuls, face au coach, puis en binôme, avec casque et protections. Les touches sont contrôlées : on apprend à toucher avec précision, jamais à faire mal.
+
+À cet âge, la boxe apprend aussi à se maîtriser, à se fixer des objectifs et à respecter les autres, sur le ring comme en dehors.
+
+Votre enfant veut essayer ? Venez à une séance.
