@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-// Final domain not decided yet: set SITE_URL (e.g. in the GitHub Actions workflow)
-// to enable canonical URLs, absolute Open Graph URLs and the sitemap.
-const site = process.env.SITE_URL || undefined;
+// Production domain (canonical URLs, absolute Open Graph URLs, sitemap).
+// SITE_URL can override it, e.g. for a preview deployment.
+const site = process.env.SITE_URL || 'https://martinezboxingclub.fr';
 
 // https://astro.build/config
 export default defineConfig({

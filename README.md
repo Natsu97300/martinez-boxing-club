@@ -22,7 +22,7 @@ Le design system est visible sur `/styleguide` (page non indexée).
 
 - Informations officielles du club (lieu, créneaux, tarif, contacts, dossier) : `src/data/club.ts`
 - Couleurs, typographies, espacements, tokens de mouvement : `@theme` dans `src/styles/global.css`
-- Variable d'environnement `SITE_URL` : à définir pour activer l'URL canonique, les URL absolues Open Graph et le sitemap.
+- Domaine de production : `https://martinezboxingclub.fr` (dans `astro.config.mjs`, surchargeable par la variable `SITE_URL`).
 
 ## Contenus à compléter par le club
 
@@ -39,4 +39,4 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [ ] Texte BEA / Amateur à faire valider par le club
 - [ ] (Optionnel) Logo en SVG ou PNG haute définition
 - [ ] Favicon simplifié (provisoirement : écusson réduit)
-- [ ] Nom de domaine final (pour `SITE_URL`)
+- [ ] Hébergement à choisir : GitHub Pages (DNS chez IWS) ou hébergement IWS
