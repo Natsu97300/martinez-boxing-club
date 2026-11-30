@@ -24,7 +24,7 @@ interface Props {
 const { slug, title, kicker, toConfirm = false, image, alt, href, imagePosition = 'center' } = Astro.props;
 ---
 
-<article class="course-card">
+<article class="course-card" data-cursor="view">
   <div class="media">
     <Picture
       src={image}

@@ -52,6 +52,17 @@ const appleIcon = await getImage({ src: logo, width: 180, height: 180, fit: 'con
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      // Motion flag: lets CSS hide the hero intro until GSAP takes over (never without JS
+      // or with reduced motion). Fallback reveals everything after 3 s if motion never starts.
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          d.classList.add('motion');
+          setTimeout(function () { d.classList.add('motion-fallback'); }, 3000);
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -89,5 +100,8 @@ const appleIcon = await getImage({ src: logo, width: 180, height: 180, fit: 'con
     </main>
     <Footer />
     <GrainOverlay />
+    <script>
+      import '../scripts/motion/global';
+    </script>
   </body>
 </html>

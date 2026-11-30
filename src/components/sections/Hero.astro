@@ -24,22 +24,23 @@ import { url } from '../../lib/url';
     />
   </div>
   <div class="shade" aria-hidden="true"></div>
-  <div class="light-shaft" aria-hidden="true"></div>
+  <div class="dim" aria-hidden="true"></div>
+  <div class="light-shaft light-shaft--breathe" aria-hidden="true"></div>
 
   <div class="page-container content">
-    <h1 id="hero-title" class="title">
+    <h1 id="hero-title" class="title hero-title">
       <span class="line">Martinez</span>
       <span class="line">Boxing</span>
       <span class="line">Club</span>
     </h1>
-    <p class="lede-hero">
+    <p class="lede-hero" data-hero-in>
       Boxe anglaise pour les 6 à 18 ans, à Cayenne. Viens apprendre la discipline, le respect et la confiance en toi.
     </p>
-    <div class="ctas">
-      <Button href={url('/inscription')} size="lg">Inscrire mon enfant</Button>
+    <div class="ctas" data-hero-in>
+      <Button href={url('/inscription')} size="lg" data-magnetic>Inscrire mon enfant</Button>
       <Button href="#cours" variant="secondary" size="lg">Voir les cours</Button>
     </div>
-    <ul class="slots" aria-label="Entraînements">
+    <ul class="slots" aria-label="Entraînements" data-hero-in>
       {club.training.map((slot) => (
         <li><strong>{slot.dayLabel}</strong> {slot.label}</li>
       ))}
@@ -82,6 +83,15 @@ import { url } from '../../lib/url';
       linear-gradient(to top, var(--color-ink) 0%, transparent 35%);
   }
 
+  /* Darkens progressively on scroll (scrubbed by GSAP) */
+  .dim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-ink);
+    opacity: 0;
+    pointer-events: none;
+  }
   .content {
     position: relative;
     z-index: 1;

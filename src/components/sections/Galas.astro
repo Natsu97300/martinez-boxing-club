@@ -20,12 +20,13 @@ import { url } from '../../lib/url';
       sizes="100vw"
       loading="lazy"
     />
-    <div class="light-shaft" aria-hidden="true"></div>
+    <div class="light-shaft light-shaft--breathe" aria-hidden="true"></div>
+    <div class="spotlight" aria-hidden="true"></div>
   </figure>
 
   <div class="page-container grid">
     <div class="text">
-      <h2 id="galas-title" class="section-heading">Les galas</h2>
+      <h2 id="galas-title" class="section-heading" data-band>Les galas</h2>
       <p class="lede">
         Monter sur le ring devant sa famille, sous les projecteurs, dans un cadre sûr. Les galas récompensent des mois
         d’entraînement.
@@ -64,6 +65,23 @@ import { url } from '../../lib/url';
     background: linear-gradient(to bottom, var(--color-ink) 0%, transparent 20%, transparent 65%, var(--color-ink) 100%);
   }
 
+  /* Spotlight following the pointer (desktop): enabled by JS with .has-spotlight */
+  .spotlight {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 26rem at var(--sx, 50%) var(--sy, 40%),
+      transparent 0%,
+      color-mix(in oklch, var(--color-ink) 35%, transparent) 45%,
+      color-mix(in oklch, var(--color-ink) 78%, transparent) 100%
+    );
+  }
+  .galas.has-spotlight .spotlight {
+    display: block;
+  }
   .grid {
     display: grid;
     gap: var(--spacing-block);

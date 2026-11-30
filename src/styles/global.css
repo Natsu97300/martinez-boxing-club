@@ -283,6 +283,86 @@
 }
 
 /* ==========================================================================
+   Motion helpers (CLAUDE.md §4). Elements below only exist or apply when JS runs.
+   ========================================================================== */
+
+/* Hero intro: hidden only when JS + motion are available (class set inline in <head>).
+   A 3 s fallback class reveals everything if the motion script never runs. */
+.motion:not(.motion-fallback) .hero-title,
+.motion:not(.motion-fallback) [data-hero-in] {
+  opacity: 0;
+}
+
+/* « La bande » — wrapper and band are injected by band.ts */
+.band-wrap {
+  position: relative;
+  display: inline-block;
+}
+.band {
+  position: absolute;
+  inset: -0.04em -0.14em;
+  background: var(--color-cream);
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* Custom cursor — injected by cursor.ts (desktop, fine pointer) */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+.cursor-dot {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-cream);
+  transform: scale(0.14);
+  transition: transform var(--dur-fast) var(--ease-jab);
+}
+.cursor-label {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-jab);
+}
+.cursor.is-view .cursor-dot {
+  transform: scale(1);
+}
+.cursor.is-view .cursor-label {
+  opacity: 1;
+}
+
+/* « Lumière de salle » — breathing light shaft (hero and galas only) */
+@media (prefers-reduced-motion: no-preference) {
+  .light-shaft--breathe {
+    animation: light-breathe 6s var(--ease-guard) infinite alternate;
+  }
+}
+@keyframes light-breathe {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* ==========================================================================
    Reduced motion (CLAUDE.md §4.6): content visible, short fades only.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {

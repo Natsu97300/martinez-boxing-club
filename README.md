@@ -22,6 +22,7 @@ Le design system est visible sur `/styleguide` (page non indexée).
 
 - Informations officielles du club (lieu, créneaux, tarif, contacts, dossier) : `src/data/club.ts`
 - Cours (titre, âges, photo, statut) : un fichier par cours dans `src/content/cours/`
+- Animations (GSAP, Lenis) : `src/scripts/motion/` — tout est désactivé avec `prefers-reduced-motion` et le contenu reste visible sans JavaScript
 - Couleurs, typographies, espacements, tokens de mouvement : `@theme` dans `src/styles/global.css`
 - Domaine de production : `https://martinezboxingclub.fr` (dans `astro.config.mjs`, surchargeable par la variable `SITE_URL`).
 

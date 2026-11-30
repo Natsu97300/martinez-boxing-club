@@ -14,7 +14,7 @@ const days = club.training.map((s) => s.dayLabel.toLowerCase()).join(' et le ');
 
 <section id="cours" class="section courses" aria-labelledby="courses-title">
   <div class="page-container head">
-    <h2 id="courses-title" class="section-heading">Nos cours</h2>
+    <h2 id="courses-title" class="section-heading" data-band>Nos cours</h2>
     <p class="lede">
       Cinq groupes pour progresser à son rythme. Les entraînements ont lieu le {days}, au {club.venue.name}.
     </p>
@@ -70,6 +70,14 @@ const days = club.training.map((s) => s.dayLabel.toLowerCase()).join(' et le ');
   }
   .rail:focus-visible {
     outline-offset: -2px;
+  }
+  /* Desktop pinned mode (set by horizontal.ts): the track is moved by GSAP, not scrolled */
+  .courses.is-pinned .rail {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .courses.is-pinned .track {
+    will-change: transform;
   }
   .track {
     display: flex;

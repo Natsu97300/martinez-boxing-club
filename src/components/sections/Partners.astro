@@ -13,12 +13,12 @@ const slots = Array.from({ length: 4 });
 <section class="section partners" aria-labelledby="partners-title">
   <div class="page-container grid">
     <div class="text">
-      <h2 id="partners-title" class="section-heading">Partenaires</h2>
+      <h2 id="partners-title" class="section-heading" data-band>Partenaires</h2>
       <p class="lead">
         Collectivités, entreprises, fondations : en soutenant le club, vous aidez les jeunes de Cayenne à grandir par le
         sport.
       </p>
-      <Button href={url('/soutenir')} size="lg">Devenir partenaire</Button>
+      <Button href={url('/soutenir')} size="lg" data-magnetic>Devenir partenaire</Button>
     </div>
 
     <div class="logos">

@@ -98,14 +98,27 @@ const classes = ['btn', `btn--${variant}`, `btn--${size}`, forceState && `is-${f
     outline-offset: 4px;
   }
 
-  /* Press feedback only when motion is welcome */
+  /* « Le jab »: quick lift then a 2px settle on hover; press feedback on active.
+     Magnetic buttons are moved by JS instead, so they skip the CSS jab. */
   @media (prefers-reduced-motion: no-preference) {
-    .btn {
-      transition-property: background-color, color, box-shadow, transform;
+    .btn:not([data-magnetic]):hover {
+      animation: mbc-jab var(--dur-fast) var(--ease-jab) forwards;
     }
     .btn:active,
     .btn.is-active {
-      transform: translateY(2px);
+      animation: none;
+      translate: 0 2px;
+    }
+  }
+  @keyframes mbc-jab {
+    0% {
+      transform: translateY(0);
+    }
+    55% {
+      transform: translateY(-4px);
+    }
+    100% {
+      transform: translateY(-2px);
     }
   }
 </style>

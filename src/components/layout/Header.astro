@@ -31,7 +31,7 @@ const current = Astro.url.pathname;
         {nav.map((item) => (
           <li>
             <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>
-              {item.label}
+              <span class="roll"><span class="roll-inner" data-text={item.label}>{item.label}</span></span>
             </a>
           </li>
         ))}
@@ -53,10 +53,10 @@ const current = Astro.url.pathname;
       </button>
       <nav aria-label="Navigation mobile">
         <ul>
-          {nav.map((item) => (
-            <li><a href={item.href}>{item.label}</a></li>
+          {nav.map((item, i) => (
+            <li style={`--i: ${i}`}><a href={item.href}>{item.label}</a></li>
           ))}
-          <li><a href={url('/inscription')} class="menu-cta">Inscription</a></li>
+          <li style={`--i: ${nav.length}`}><a href={url('/inscription')} class="menu-cta">Inscription</a></li>
         </ul>
       </nav>
       <p class="menu-contact">
@@ -122,12 +122,39 @@ const current = Astro.url.pathname;
     text-decoration: none;
     color: var(--color-cream);
     background: linear-gradient(var(--color-gold), var(--color-gold)) left bottom 10px / 0 1px no-repeat;
-    transition: background-size var(--dur-fast) var(--ease-jab), color var(--dur-fast);
+    transition: color var(--dur-fast);
   }
-  .nav-desktop a:hover,
+  .nav-desktop a:hover {
+    color: var(--color-gold);
+  }
   .nav-desktop a[aria-current='page'] {
     color: var(--color-gold);
     background-size: 100% 1px;
+  }
+
+  /* Text roll hover: the label slides up and its copy (generated, silent for AT) takes its place */
+  .roll {
+    display: inline-block;
+    height: 1.4em;
+    line-height: 1.4;
+    overflow: hidden;
+  }
+  .roll-inner {
+    display: block;
+  }
+  .roll-inner::after {
+    content: attr(data-text);
+    content: attr(data-text) / '';
+    display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .roll-inner {
+      transition: transform var(--dur-fast) var(--ease-jab);
+    }
+    .nav-desktop a:hover .roll-inner,
+    .nav-desktop a:focus-visible .roll-inner {
+      transform: translateY(-50%);
+    }
   }
 
   .actions {
@@ -219,6 +246,66 @@ const current = Astro.url.pathname;
   .menu-contact {
     font-size: var(--text-lg);
     color: var(--color-muted);
+  }
+
+  /* Sticky header that shrinks on scroll — native scroll-driven animation, no JS */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .bar {
+        animation: mbc-header-shrink linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 160px;
+      }
+      .brand-logo {
+        transform-origin: left center;
+        animation: mbc-logo-shrink linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 160px;
+      }
+    }
+
+    /* Fullscreen menu: fade in, links staggered (native @starting-style) */
+    .menu-mobile {
+      opacity: 0;
+      transition:
+        opacity var(--dur-fast) var(--ease-jab),
+        display var(--dur-fast) allow-discrete,
+        overlay var(--dur-fast) allow-discrete;
+    }
+    .menu-mobile:popover-open {
+      opacity: 1;
+    }
+    .menu-mobile li {
+      opacity: 0;
+      transform: translateY(1.25rem);
+      transition:
+        opacity 0.5s var(--ease-jab),
+        transform 0.5s var(--ease-jab);
+      transition-delay: calc(var(--i) * var(--stagger) + 0.08s);
+    }
+    .menu-mobile:popover-open li {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .menu-mobile:popover-open {
+        opacity: 0;
+      }
+      .menu-mobile:popover-open li {
+        opacity: 0;
+        transform: translateY(1.25rem);
+      }
+    }
+  }
+  @keyframes mbc-header-shrink {
+    to {
+      min-height: 3.75rem;
+    }
+  }
+  @keyframes mbc-logo-shrink {
+    to {
+      transform: scale(0.8);
+    }
   }
 
   @media (min-width: 64rem) {
