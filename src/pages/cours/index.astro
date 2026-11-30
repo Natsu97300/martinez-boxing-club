@@ -33,7 +33,7 @@ const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.d
     <div class="page-container">
       <h2 id="groupes-title" class="sr-only">Les groupes</h2>
       <ul class="grid">
-        {courses.map((course) => (
+        {courses.map((course, index) => (
           <li>
             <CourseCard
               slug={course.id}
@@ -44,6 +44,8 @@ const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.d
               alt={course.data.photoAlt}
               href={url(`/cours/${course.id}`)}
               imagePosition={course.data.photoPosition}
+              eager={index < 3}
+              priority={index === 0}
             />
             <p class="summary">{course.data.summary}</p>
           </li>

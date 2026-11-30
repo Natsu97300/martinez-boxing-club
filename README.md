@@ -31,6 +31,24 @@ Le design system est visible sur `/styleguide` (page non indexée).
 - Couleurs, typographies, espacements, tokens de mouvement : `@theme` dans `src/styles/global.css`
 - Domaine de production : `https://martinezboxingclub.fr` (dans `astro.config.mjs`, surchargeable par la variable `SITE_URL`).
 
+## Contrôle qualité (30/11/2026)
+
+Lighthouse mobile (4G lente simulée), version de production :
+
+| Page | Performance | Accessibilité | Bonnes pratiques | SEO |
+|---|---|---|---|---|
+| Accueil | 95 | 97 | 100 | 100 |
+| Les cours | 96 | 100 | 100 | 100 |
+| Le club | 96 | 100 | 100 | 100 |
+| Inscription | 98 | 100 | 100 | 100 |
+| Contact | 99 | 100 | 100 | 100 |
+| Soutenir | 99 | 100 | 100 | 100 |
+
+- CLS 0 partout, temps de blocage < 200 ms. LCP 1,7 à 2,9 s selon les pages (photos plein cadre).
+- Accueil, accessibilité 97 : seul le manifeste est signalé, car ses mots partent de 20 % d’opacité et s’éclairent au défilement (effet voulu). Le texte complet est lu par les lecteurs d’écran et s’affiche en entier sans JavaScript ou avec les animations réduites.
+- Navigation au clavier vérifiée : lien d’évitement, contour or sur chaque élément, cartes de cours et liste du dossier accessibles.
+- Attention : le projet est sur le Bureau synchronisé avec iCloud, qui crée parfois des copies « fichier 2.astro ». Astro publierait ces copies comme des pages (`/club 2/`). Mieux vaut déplacer le projet hors d’iCloud (par exemple dans un dossier `~/Developer`).
+
 ## Textes éditoriaux à faire valider par le club
 
 Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :

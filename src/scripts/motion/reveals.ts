@@ -52,12 +52,27 @@ export function hero(): void {
   }
 }
 
+/**
+ * Paragraphs can't carry the aria-label SplitText adds by default (axe: aria-prohibited-attr).
+ * Instead: the split copy is hidden from assistive tech and a plain sr-only copy is read.
+ * Returns a cleanup that removes the copy when the split is reverted.
+ */
+function readableSplitCopy(el: HTMLElement): () => void {
+  const copy = document.createElement(el.tagName);
+  copy.className = 'sr-only';
+  copy.textContent = el.textContent;
+  el.before(copy);
+  return () => copy.remove();
+}
+
 /** Manifesto: words go from 20 % to 100 % opacity as the reader scrolls. */
-export function manifesto(): void {
+export function manifesto(): (() => void) | undefined {
   const statement = one('.manifesto .statement');
   if (!statement) return;
+  const removeCopy = readableSplitCopy(statement);
   SplitText.create(statement, {
     type: 'words',
+    aria: 'hidden',
     autoSplit: true,
     onSplit(self) {
       return gsap.fromTo(
@@ -72,6 +87,7 @@ export function manifesto(): void {
       );
     },
   });
+  return removeCopy;
 }
 
 /** Practical info: the three flyer blocks arrive in sequence; « 100 » counts up. */
@@ -132,9 +148,10 @@ export function values(): void {
 }
 
 /** Transmission: photo opens from the centre (clip-path inset), quote appears character by character. */
-export function transmission(): void {
+export function transmission(): (() => void) | undefined {
   const section = one('.transmission');
   if (!section) return;
+  let removeCopy: (() => void) | undefined;
   const media = one('.media', section);
   if (media) {
     gsap.fromTo(
@@ -149,9 +166,11 @@ export function transmission(): void {
   }
   const quote = one('blockquote p', section);
   if (quote) {
+    removeCopy = readableSplitCopy(quote);
     SplitText.create(quote, {
       // Words first so line breaks never happen inside a word.
       type: 'words, chars',
+      aria: 'hidden',
       autoSplit: true,
       onSplit(self) {
         return gsap.fromTo(
@@ -169,6 +188,7 @@ export function transmission(): void {
       },
     });
   }
+  return removeCopy;
 }
 
 /** Coaching: vertical mask reveal of the photo. */

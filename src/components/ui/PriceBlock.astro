@@ -15,7 +15,7 @@ import { club } from '../../data/club';
     </div>
     <div>
       <dt>Règlement</dt>
-      <dd>{club.paymentMethods.join(', ')}</dd>
+      <dd>{club.paymentMethods.map((m, i) => (i ? m.charAt(0).toLowerCase() + m.slice(1) : m)).join(', ')}</dd>
     </div>
     <div>
       <dt>Inscriptions</dt>

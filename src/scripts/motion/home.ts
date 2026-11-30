@@ -5,15 +5,17 @@ import { hero, manifesto, practicalInfo, values, transmission, coaching, galas }
 
 withMotion((conditions) => {
   hero();
-  manifesto();
+  const stopManifesto = manifesto();
   const stopCourses = setupCourses(conditions);
   const stopInfo = practicalInfo();
   values();
-  transmission();
+  const stopTransmission = transmission();
   coaching();
   const stopGalas = galas(conditions);
 
   return () => {
+    stopManifesto?.();
+    stopTransmission?.();
     stopCourses?.();
     stopInfo?.();
     stopGalas?.();

@@ -21,9 +21,13 @@ interface Props {
   href: string;
   /** CSS object-position: its horizontal value picks the part shown in the 4:5 window. */
   imagePosition?: string;
+  /** Above the fold (first cards of /cours): load right away instead of lazily. */
+  eager?: boolean;
+  /** The likely LCP image (first card of /cours): fetched with high priority. */
+  priority?: boolean;
 }
 
-const { slug, title, kicker, toConfirm = false, image, alt, href, imagePosition = 'center' } = Astro.props;
+const { slug, title, kicker, toConfirm = false, image, alt, href, imagePosition = 'center', eager = false, priority = false } = Astro.props;
 
 const CARD_RATIO = 4 / 5;
 const ratio = image.width / image.height;
@@ -43,6 +47,7 @@ const vars = [
   `--clip-l: ${(hidden * focus * 100).toFixed(3)}%`,
   `--clip-r: ${(hidden * (1 - focus) * 100).toFixed(3)}%`,
   `--offset: ${(-(ratio / CARD_RATIO - 1) * focus * 100).toFixed(3)}%`,
+  `--pos: ${imagePosition}`,
 ].join('; ');
 ---
 
@@ -54,8 +59,9 @@ const vars = [
       formats={['avif', 'webp']}
       fallbackFormat="jpg"
       widths={[480, 800, 1200, 1600]}
-      sizes="(min-width: 64rem) 50rem, 160vw"
-      loading="lazy"
+      sizes="(min-width: 64rem) 50rem, (hover: hover) and (pointer: fine) 160vw, 100vw"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
     />
   </div>
   <div class="shade" aria-hidden="true"></div>
@@ -166,6 +172,19 @@ const vars = [
   }
   .title a:focus-visible {
     outline: none;
+  }
+
+  /* Touch screens have no hover reveal: the photo is simply cropped to the card,
+     so phones download an image the size of the card, not of the full frame. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    .media {
+      left: 0;
+      width: 100%;
+      clip-path: none;
+    }
+    .media :global(img) {
+      object-position: var(--pos);
+    }
   }
 
   /* Full reveal on hover — mouse and trackpad only (no hover on touch screens) */

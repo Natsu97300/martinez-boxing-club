@@ -24,7 +24,7 @@ const isCurrent = (href: string) => current === href || current.startsWith(`${hr
 <header class="site-header">
   <div class="page-container bar">
     <a class="brand" href={url('/')} aria-label={`${club.name}, accueil`}>
-      <Image src={logo} alt="" width={45} height={48} loading="eager" class="brand-logo" />
+      <Image src={logo} alt="" width={45} height={48} densities={[1, 2, 3]} loading="eager" class="brand-logo" />
       <span class="brand-name" aria-hidden="true">Martinez<br />Boxing Club</span>
     </a>
 

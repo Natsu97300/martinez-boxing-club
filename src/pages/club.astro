@@ -17,8 +17,8 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 ---
 
 <BaseLayout
-  title="Le club : histoire, coach et valeurs"
-  description={`Le ${club.name}, association de boxe anglaise créée en ${club.legal.foundedYear} à Cayenne, affiliée à la FFBoxe. Entraîneur : ${club.coach.name}, ancien boxeur professionnel.`}
+  title="Le club : histoire, coach et valeurs"
+  description={`Le ${club.name}, association de boxe anglaise créée en ${club.legal.foundedYear} à Cayenne, affiliée à la FFBoxe. Entraîneur : ${club.coach.name}, ancien boxeur professionnel.`}
 >
   <PageHeader
     image={cover}
@@ -41,7 +41,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
       </div>
       <div class="prose story">
         <p>
-          Le {club.name}, la « {club.signature} », est une association déclarée (loi 1901) créée en{' '}
+          Le {club.name}, la « {club.signature} », est une association déclarée (loi 1901) créée en{' '}
           {club.legal.foundedYear}. Elle s’adresse avant tout aux enfants et aux adolescents.
         </p>
         <p>
@@ -93,7 +93,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
           {' '}{lcFirst(club.coach.titles[0] ?? '')}. Aujourd’hui, il transmet ce qu’il a appris aux jeunes du club.
         </p>
         <blockquote class="quote">
-          <p>« {club.coach.quote} »</p>
+          <p>« {club.coach.quote} »</p>
         </blockquote>
       </div>
     </div>
@@ -128,7 +128,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
         <h2 id="ffboxe-title" class="section-heading" data-band>Un club <em class="accent">fédéral</em></h2>
         <p class="lede">
           Le {club.name} est affilié à la {club.federation.name}. Chaque jeune pratique avec une licence fédérale, BEA ou
-          Amateur, et un dossier complet : c’est la condition pour monter sur le ring, assuré.
+          Amateur, et un dossier complet : c’est la condition pour monter sur le ring en étant assuré.
         </p>
       </div>
     </div>
