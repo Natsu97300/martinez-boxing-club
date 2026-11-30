@@ -9,4 +9,10 @@ status: propose
 summary: La boxe adaptée aux jeunes en situation de handicap.
 ---
 
-[À COMPLÉTER] Description détaillée à rédiger et à faire valider par le club.
+La handiboxe permet aux jeunes en situation de handicap de découvrir la boxe anglaise, adaptée à leurs capacités. Debout ou en fauteuil, chacun travaille la technique, la coordination et la condition physique, en toute sécurité.
+
+Les séances sont encadrées par Arnold Martinez, ancien boxeur professionnel.
+
+Au-delà du sport, la handiboxe permet de donner de la confiance à chaque jeune.
+
+[Appelez le club](tel:+594694076314) : nous en parlerons ensemble pour programmer une séance dans les meilleures conditions.

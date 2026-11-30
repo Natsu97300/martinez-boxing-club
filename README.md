@@ -57,7 +57,6 @@ Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :
 - Les 4 valeurs (discipline, respect, réussite scolaire, inclusion)
 - Résumé d’une ligne de chaque cours (`summary` dans `src/content/cours/*.md`)
 - Pages secondaires : présentation du club, accompagnement scolaire, galas, soutenir (partenariat, mécénat), textes d’introduction de chaque page
-- Différence BEA / Amateur (page « Les cours », marquée « Texte à faire valider par le club »)
 - Mentions légales : la phrase sur l’autorisation parentale écrite pour les photos de mineurs doit correspondre à la réalité ; l’hébergeur (GitHub Inc.) change si le site est hébergé chez IWS
 
 ## Sections masquées en attendant des données
@@ -80,8 +79,7 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [x] Handiboxe et aide aux devoirs : confirmées (le club recherche des enseignants bénévoles)
 - [ ] Description détaillée de chaque cours (`src/content/cours/*.md`)
 - [ ] Code postal du Complexe sportif Arsène Saïbou à confirmer (97300 supposé)
-- [ ] Texte BEA / Amateur à faire valider par le club
-- [ ] Aide aux devoirs : jours, horaires et lieu
+- [x] Texte BEA / Amateur : validé par le club
 - [x] Modalités de don : fournies (chèque, espèces, virement sur demande, en nature, bénévolat ; réduction d'impôt de 66 %)
 - [ ] Reçus fiscaux : confirmer que le club est bien d'intérêt général (sinon retirer la mention des 66 % de la page « Soutenir »)
 - [ ] (Optionnel) Lien HelloAsso : à renseigner dans `donation.helloassoUrl` (`src/data/club.ts`), le bouton « Faire un don en ligne » apparaît alors

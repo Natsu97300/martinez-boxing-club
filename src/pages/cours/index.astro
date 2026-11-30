@@ -1,6 +1,7 @@
 ---
 /**
- * /cours — the five groups (content collection), shared training slots, BEA / Amateur licences.
+ * /cours — the five groups (content collection), shared training slots, BEA / Amateur licences
+ * (BEA / Amateur text validated by the club, 2026-11-30).
  * The flyer lists two shared slots only: no per-group schedule until the club confirms one.
  */
 import { getCollection } from 'astro:content';
@@ -74,7 +75,6 @@ const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.d
         <p class="lede">
           Chaque jeune boxe avec une licence de la {club.federation.name}. Deux licences sont proposées.
         </p>
-        <p class="validate"><span class="status-tag">Texte à faire valider par le club</span></p>
       </div>
       <dl class="licences">
         <div>
@@ -121,9 +121,6 @@ const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.d
     align-items: start;
   }
   .two .lede {
-    margin-top: 1.25rem;
-  }
-  .validate {
     margin-top: 1.25rem;
   }
   .licences {
