@@ -31,6 +31,32 @@ Le design system est visible sur `/styleguide` (page non indexée).
 - Couleurs, typographies, espacements, tokens de mouvement : `@theme` dans `src/styles/global.css`
 - Domaine de production : `https://martinezboxingclub.fr` (dans `astro.config.mjs`, surchargeable par la variable `SITE_URL`).
 
+## Mise en ligne (GitHub Pages)
+
+Chaque envoi sur la branche `main` du dépôt GitHub reconstruit et publie le site automatiquement
+(`.github/workflows/deploy.yml`, onglet « Actions » du dépôt, 2 à 3 minutes).
+
+Réglages à faire une seule fois :
+
+1. **GitHub**, dans le dépôt : Settings › Pages › Source : « GitHub Actions ». Puis Custom domain : `martinezboxingclub.fr`, et cocher « Enforce HTTPS » dès que GitHub le propose.
+2. **IWS**, dans la zone DNS du domaine `martinezboxingclub.fr` (supprimer les anciens enregistrements A / AAAA / CNAME de la racine et de `www`, par exemple ceux d’une page de parking) :
+
+| Type | Nom | Valeur |
+|---|---|---|
+| A | @ (racine) | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| AAAA | @ | 2606:50c0:8000::153 |
+| AAAA | @ | 2606:50c0:8001::153 |
+| AAAA | @ | 2606:50c0:8002::153 |
+| AAAA | @ | 2606:50c0:8003::153 |
+| CNAME | www | `<nom-du-compte-github>.github.io` |
+
+La propagation DNS prend de quelques minutes à quelques heures.
+
+Formulaire de contact : une fois la clé Web3Forms obtenue, l’ajouter dans le dépôt (Settings › Secrets and variables › Actions › onglet Variables) sous le nom `PUBLIC_WEB3FORMS_KEY`, puis relancer le déploiement.
+
 ## Contrôle qualité (30/11/2026)
 
 Lighthouse mobile (4G lente simulée), version de production :
@@ -57,7 +83,7 @@ Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :
 - Les 4 valeurs (discipline, respect, réussite scolaire, inclusion)
 - Résumé d’une ligne de chaque cours (`summary` dans `src/content/cours/*.md`)
 - Pages secondaires : présentation du club, accompagnement scolaire, galas, soutenir (partenariat, mécénat), textes d’introduction de chaque page
-- Mentions légales : la phrase sur l’autorisation parentale écrite pour les photos de mineurs doit correspondre à la réalité ; l’hébergeur (GitHub Inc.) change si le site est hébergé chez IWS
+- Mentions légales : la phrase sur l’autorisation parentale écrite pour les photos de mineurs doit correspondre à la réalité 
 
 ## Sections masquées en attendant des données
 
@@ -87,4 +113,4 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [ ] Page « Le projet » (salle en conteneurs) : retirée du menu, à recréer si le club le souhaite
 - [ ] (Optionnel) Logo en SVG ou PNG haute définition
 - [ ] Favicon simplifié (provisoirement : écusson réduit)
-- [ ] Hébergement à choisir : GitHub Pages (DNS chez IWS) ou hébergement IWS
+- [x] Hébergement : GitHub Pages, nom de domaine chez IWS (voir « Mise en ligne »)

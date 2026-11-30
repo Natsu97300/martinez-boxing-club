@@ -30,3 +30,6 @@ Logo MBC - provisoire (extrait du flyer).png
 
 # local review screenshots
 captures/
+
+# iCloud conflict copies (« club 2.astro »…): never commit them
+* [0-9].*
