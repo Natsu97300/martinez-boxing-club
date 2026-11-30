@@ -9,6 +9,7 @@ import prefet from '../assets/partners/prefet-guyane.png';
 import cayenne from '../assets/partners/ville-de-cayenne.jpg';
 import matoury from '../assets/partners/ville-de-matoury.jpg';
 import terHabitat from '../assets/partners/2ter-habitat.png';
+import caf from '../assets/partners/caf-guyane.jpg';
 
 export interface Partner {
   name: string;
@@ -20,5 +21,6 @@ export const partners: readonly Partner[] = [
   { name: 'Préfet de la Guyane', logo: prefet },
   { name: 'Ville de Cayenne', logo: cayenne },
   { name: 'Ville de Matoury', logo: matoury },
+  { name: 'Caf de la Guyane', logo: caf },
   { name: '2ter Habitat', logo: terHabitat },
 ];

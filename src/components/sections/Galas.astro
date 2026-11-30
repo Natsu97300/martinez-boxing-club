@@ -1,11 +1,9 @@
 ---
 /**
- * « Les galas » — photo 9 under the spotlights. Upcoming galas are missing: [À COMPLÉTER].
- * Spotlight cursor effect and staggered list come with the motion step.
+ * « Les galas » — photo 9 under the spotlights. Upcoming galas announced as « à venir » until the club gives dates.
  */
 import { Picture } from 'astro:assets';
 import galas from '../../assets/photos/galas-maillot.png';
-import { TO_COMPLETE } from '../../data/club';
 import { url } from '../../lib/url';
 ---
 
@@ -36,7 +34,7 @@ import { url } from '../../lib/url';
 
     <div class="upcoming">
       <h3 class="upcoming-title">Prochains galas</h3>
-      <p class="todo">{TO_COMPLETE} Dates et lieux des prochains galas.</p>
+      <p class="upcoming-text">Dates et lieux des prochains galas : <strong>à venir</strong></p>
     </div>
   </div>
 </section>
@@ -115,6 +113,15 @@ import { url } from '../../lib/url';
   .upcoming-title {
     font-size: var(--text-2xl);
     margin-bottom: 1rem;
+  }
+  .upcoming-text {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .upcoming-text strong {
+    color: var(--color-gold);
+    font-weight: 600;
   }
 
   @media (min-width: 64rem) {
