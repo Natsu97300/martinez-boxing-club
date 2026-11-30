@@ -4,7 +4,7 @@
  * « La bande » title wipe and magnetic button come with the motion step.
  */
 import { Picture } from 'astro:assets';
-import bandes from '../../assets/photos/hero-bandes-coach.png';
+import bandes from '../../assets/photos/hero-bandes-coach-maillot.png';
 import Button from '../ui/Button.astro';
 import { club } from '../../data/club';
 import { url } from '../../lib/url';
@@ -14,7 +14,7 @@ import { url } from '../../lib/url';
   <div class="media">
     <Picture
       src={bandes}
-      alt="Le coach enroule une bande de boxe crème autour de la main d’une jeune fille attentive"
+      alt="Le coach enroule une bande de boxe crème autour de la main d’une jeune fille attentive, en tenue du club"
       formats={['avif', 'webp']}
       fallbackFormat="jpg"
       widths={[640, 960, 1280, 1672]}

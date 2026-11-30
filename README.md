@@ -30,7 +30,7 @@ Le design system est visible sur `/styleguide` (page non indexée).
 
 Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :
 
-- Accueil : accroche du hero, manifeste, introductions des sections (cours, infos pratiques, plus qu’un sport, galas, projet, partenaires, appel final)
+- Accueil : accroche du hero, manifeste, introductions des sections (cours, infos pratiques, plus qu’un sport, galas, partenaires, appel final)
 - Les 4 valeurs (discipline, respect, réussite scolaire, inclusion)
 - Résumé d’une ligne de chaque cours (`summary` dans `src/content/cours/*.md`)
 
@@ -43,12 +43,15 @@ Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :
 Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant qu'ils ne sont pas fournis.
 
 - [ ] Horaires distincts par groupe d'âge, s'il y en a
-- [ ] Réseaux sociaux (Facebook, Instagram…)
+- [x] Réseaux sociaux : Facebook et TikTok (footer et données structurées)
 - [ ] Numéro d'affiliation FFBoxe (facultatif)
-- [ ] Parcours d'Arnold Martinez (carrière pro, palmarès, années de coaching), photo réelle et citation, validés par lui
+- [x] Parcours d'Arnold Martinez : fourni (français d’origine dominicaine, basé en Guyane, pro 2012 – 2024, super-légers et légers, champion de la Caraïbe)
+- [ ] Photo réelle d'Arnold Martinez
+- [ ] Citation d'Arnold Martinez à faire valider par lui (texte proposé, en ligne sur l'accueil, section « La transmission »)
 - [ ] Chiffres clés (licenciés, années d'existence, galas organisés)
-- [ ] Prochains galas (dates, lieux) et partenaires (logos en SVG)
-- [ ] Statut réel de chaque activité : déjà proposée ou en projet (handiboxe, aide aux devoirs), affichées « Statut à confirmer »
+- [ ] Prochains galas (dates, lieux)
+- [x] Logos des partenaires : fournis (CTG, Préfet de la Guyane, Ville de Cayenne, Ville de Matoury, 2ter Habitat) — liens vers leurs sites [À COMPLÉTER] si souhaités
+- [x] Handiboxe et aide aux devoirs : confirmées (le club recherche des enseignants bénévoles)
 - [ ] Description détaillée de chaque cours (`src/content/cours/*.md`)
 - [ ] Code postal du Complexe sportif Arsène Saïbou à confirmer (97300 supposé)
 - [ ] Texte BEA / Amateur à faire valider par le club

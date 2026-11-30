@@ -45,6 +45,10 @@ const days = club.training.map((s) => s.dayLabel.toLowerCase()).join(' et le ');
 </section>
 
 <style>
+  /* Opened photos (hover) extend beyond their cards: never let them widen the page */
+  .courses {
+    overflow-x: clip;
+  }
   .head {
     display: grid;
     gap: 1rem 4rem;

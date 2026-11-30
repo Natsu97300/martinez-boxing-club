@@ -3,7 +3,8 @@
 import { Image, Picture } from 'astro:assets';
 import logo from '../../assets/brand/logo-mbc.png';
 import gloves from '../../assets/photos/og-gants-bordeaux.png';
-import { club, TO_COMPLETE } from '../../data/club';
+import { club } from '../../data/club';
+import SocialLinks from '../ui/SocialLinks.astro';
 import { url } from '../../lib/url';
 
 const year = new Date().getFullYear();
@@ -54,8 +55,10 @@ const year = new Date().getFullYear();
       <ul class="links">
         <li><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></li>
         <li><a href={`mailto:${club.contact.email}`}>{club.contact.email}</a></li>
-        <li class="todo">Réseaux sociaux {TO_COMPLETE}</li>
       </ul>
+      <div class="socials">
+        <SocialLinks />
+      </div>
     </div>
 
     <div class="legal">
@@ -88,10 +91,13 @@ const year = new Date().getFullYear();
   }
   .wordmark {
     grid-area: 1 / 1;
+    /* Always above the gloves photo, so no letter can be hidden behind it */
+    position: relative;
+    z-index: 1;
     padding-inline: var(--spacing-gutter);
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(9rem, 38vw, 34rem);
+    font-size: clamp(8rem, 34vw, 34rem);
     line-height: 0.74;
     letter-spacing: -0.02em;
     color: var(--color-cream);
@@ -101,7 +107,7 @@ const year = new Date().getFullYear();
     grid-area: 1 / 1;
     justify-self: end;
     align-self: stretch;
-    width: min(44%, 30rem);
+    width: min(40%, 30rem);
     aspect-ratio: 3 / 4;
     position: relative;
   }
@@ -166,6 +172,9 @@ const year = new Date().getFullYear();
   }
   .links a:hover {
     color: var(--color-gold);
+  }
+  .socials {
+    margin-top: 0.75rem;
   }
   .legal {
     padding-top: 1.5rem;

@@ -1,7 +1,7 @@
 /** Homepage motion entry point (loaded only by src/pages/index.astro). */
 import { withMotion } from './reduced-motion';
 import { setupCourses } from './horizontal';
-import { hero, manifesto, practicalInfo, values, transmission, coaching, galas, project } from './reveals';
+import { hero, manifesto, practicalInfo, values, transmission, coaching, galas } from './reveals';
 
 withMotion((conditions) => {
   hero();
@@ -12,7 +12,6 @@ withMotion((conditions) => {
   transmission();
   coaching();
   const stopGalas = galas(conditions);
-  project();
 
   return () => {
     stopCourses?.();

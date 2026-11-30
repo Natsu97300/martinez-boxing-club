@@ -20,6 +20,8 @@ export function setupCourses({ desktop }: Conditions): (() => void) | undefined 
       clipPath: 'inset(0% 0% 0% 0%)',
       duration: 1.1,
       stagger: 0.08,
+      // Remove the clip once revealed, so the photo can open beyond the card on hover.
+      clearProps: 'clipPath',
       scrollTrigger: { trigger: rail, start: 'top 85%', toggleActions: 'play none none none' },
     },
   );

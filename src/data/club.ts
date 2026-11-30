@@ -88,9 +88,13 @@ export const club = {
     name: 'Arnold Martinez',
     role: 'Entraîneur',
     description: 'Ancien boxeur professionnel, coach du club',
-    /** Career, record and quote must be validated by Arnold Martinez himself. */
-    career: TO_COMPLETE,
-    quote: TO_COMPLETE,
+    /** Career provided by the club (2026-11-30). Do not add details that were not provided. */
+    origin: 'Boxeur français d’origine dominicaine, basé en Guyane',
+    weightClasses: 'Poids super-légers et légers',
+    proCareer: { from: 2012, to: 2024, label: '2012 – 2024' },
+    titles: ['Champion de la Caraïbe'],
+    /** Quote chosen by the club (2026-11-30), still to be validated by Arnold Martinez himself. */
+    quote: 'J’ai grandi entre deux pays. La boxe m’a donné une maison. Je veux que chaque jeune trouve la sienne ici.',
   },
 
   venue: {
@@ -133,9 +137,10 @@ export const club = {
     phoneE164: '+594694076314',
     /** Spelling confirmed: « clubo8 » with the letter o, not a zero. */
     email: 'martinezboxingclubo8@gmail.com',
+    /** Provided by the club (2026-11-30). TikTok share parameters removed (same page). */
     social: {
-      facebook: TO_COMPLETE,
-      instagram: TO_COMPLETE,
+      facebook: 'https://www.facebook.com/profile.php?id=61556805683442',
+      tiktok: 'https://www.tiktok.com/@martinezboxingclub',
     },
   },
 

@@ -1,33 +1,44 @@
 ---
 /**
- * « Partenaires » — logos are missing ([À COMPLÉTER], SVG expected from the club).
- * Infinite marquee and magnetic button come with the motion step.
+ * « Partenaires » — logos provided by the club (src/data/partners.ts), shown as provided on white tiles.
+ * Infinite marquee in pure CSS (pauses on hover/focus); static wrapped row with reduced motion.
  */
+import { Image } from 'astro:assets';
 import Button from '../ui/Button.astro';
-import { TO_COMPLETE } from '../../data/club';
+import { partners } from '../../data/partners';
 import { url } from '../../lib/url';
-
-const slots = Array.from({ length: 4 });
 ---
 
 <section class="section partners" aria-labelledby="partners-title">
-  <div class="page-container grid">
-    <div class="text">
-      <h2 id="partners-title" class="section-heading" data-band>Partenaires</h2>
-      <p class="lead">
-        Collectivités, entreprises, fondations : en soutenant le club, vous aidez les jeunes de Cayenne à grandir par le
-        sport.
-      </p>
-      <Button href={url('/soutenir')} size="lg" data-magnetic>Devenir partenaire</Button>
-    </div>
+  <div class="page-container text">
+    <h2 id="partners-title" class="section-heading" data-band>Partenaires</h2>
+    <p class="lead">
+      Collectivités, entreprises, fondations : en soutenant le club, vous aidez les jeunes de Cayenne à grandir par le
+      sport.
+    </p>
+    <Button href={url('/soutenir')} size="lg" data-magnetic>Devenir partenaire</Button>
+  </div>
 
-    <div class="logos">
-      <ul aria-label="Logos des partenaires">
-        {slots.map(() => (
-          <li class="slot" aria-hidden="true"></li>
+  <div class="page-container">
+    <p class="caption" id="partners-list-label">Ils soutiennent déjà le club</p>
+  </div>
+  <div class="marquee">
+    <div class="track">
+      <ul class="list" aria-labelledby="partners-list-label">
+        {partners.map((p) => (
+          <li class="tile">
+            <Image src={p.logo} alt={p.name} height={88} densities={[1, 2]} loading="lazy" class="logo" />
+          </li>
         ))}
       </ul>
-      <p class="todo">{TO_COMPLETE} Logos des partenaires, fournis en SVG.</p>
+      <!-- Visual copy for a seamless loop; hidden from assistive tech -->
+      <ul class="list list--copy" aria-hidden="true">
+        {partners.map((p) => (
+          <li class="tile">
+            <Image src={p.logo} alt="" height={88} densities={[1, 2]} loading="lazy" class="logo" />
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
@@ -35,11 +46,6 @@ const slots = Array.from({ length: 4 });
 <style>
   .partners {
     border-top: var(--rule-thin) solid var(--color-concrete);
-  }
-  .grid {
-    display: grid;
-    gap: var(--spacing-block);
-    align-items: center;
   }
   .text {
     display: flex;
@@ -52,33 +58,76 @@ const slots = Array.from({ length: 4 });
     font-size: var(--text-lg);
     line-height: 1.5;
   }
-  .logos ul {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    margin: 0 0 1rem;
-    padding: 0;
+  .caption {
+    margin-top: var(--spacing-block);
+    margin-bottom: 1.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* Marquee: two identical lists side by side, the track slides by exactly one list */
+  .marquee {
+    --gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    width: max-content;
+  }
+  .list {
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0 var(--gap) 0 0;
     list-style: none;
-    border: var(--rule-thin) solid var(--color-concrete);
-    background: var(--color-concrete);
   }
-  .slot {
-    aspect-ratio: 3 / 2;
-    background:
-      repeating-linear-gradient(
-        135deg,
-        transparent 0 12px,
-        color-mix(in oklch, var(--color-concrete) 35%, transparent) 12px 13px
-      ),
-      var(--color-ink);
+  .tile {
+    display: grid;
+    place-items: center;
+    width: clamp(10rem, 8rem + 6vw, 13rem);
+    height: clamp(6.5rem, 5.5rem + 2.5vw, 8rem);
+    padding: 1rem 1.25rem;
+    background: var(--color-white);
+    border-radius: var(--radius-xs);
   }
-  @media (min-width: 64rem) {
-    .grid {
-      grid-template-columns: 5fr 7fr;
-      gap: 5rem;
+  .tile :global(.logo) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee {
+      mask-image: linear-gradient(90deg, transparent, var(--color-ink) 6%, var(--color-ink) 94%, transparent);
     }
-    .logos ul {
-      grid-template-columns: repeat(4, 1fr);
+    .track {
+      animation: mbc-marquee 36s linear infinite;
+    }
+    .marquee:hover .track,
+    .marquee:focus-within .track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes mbc-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Reduced motion: a static, wrapped row of logos */
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      width: auto;
+      padding-inline: var(--spacing-gutter);
+    }
+    .list {
+      flex-wrap: wrap;
+      padding: 0;
+    }
+    .list--copy {
+      display: none;
     }
   }
 </style>

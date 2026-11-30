@@ -298,6 +298,10 @@
   position: relative;
   display: inline-block;
 }
+/* Block box so the reveal clip covers every line of a multi-line title */
+.band-text {
+  display: block;
+}
 .band {
   position: absolute;
   inset: -0.04em -0.14em;

@@ -2,6 +2,7 @@
 /**
  * Home — full narrative path (CLAUDE.md §4.4), static version.
  * « Le club en chiffres » is intentionally omitted until the club provides real figures.
+ * « Le projet de salle » was removed from the homepage at the client's request (component kept for /projet).
  */
 import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -13,7 +14,6 @@ import Values from '../components/sections/Values.astro';
 import Transmission from '../components/sections/Transmission.astro';
 import Coaching from '../components/sections/Coaching.astro';
 import Galas from '../components/sections/Galas.astro';
-import ProjectGym from '../components/sections/ProjectGym.astro';
 import Partners from '../components/sections/Partners.astro';
 import FinalCta from '../components/sections/FinalCta.astro';
 import { club } from '../data/club';
@@ -36,6 +36,7 @@ const jsonLd = {
   image: new URL(ogImg.src, site).href,
   telephone: club.contact.phoneE164,
   email: club.contact.email,
+  sameAs: [club.contact.social.facebook, club.contact.social.tiktok],
   foundingDate: String(club.legal.foundedYear),
   address: {
     '@type': 'PostalAddress',
@@ -64,8 +65,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title="Club de boxe anglaise à Cayenne pour les 6-18 ans"
-  description="Martinez Boxing Club, boxe anglaise pour enfants et ados de 6 à 18 ans à Cayenne. Club affilié FFBoxe, entraînements le mercredi et le samedi, 100 € par an."
+  title="Club de boxe anglaise à Cayenne pour les 6-25 ans"
+  description="Martinez Boxing Club, boxe anglaise pour les jeunes de 6 à 25 ans à Cayenne. Club affilié FFBoxe, entraînements le mercredi et le samedi, 100 € par an."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
@@ -77,7 +78,6 @@ const jsonLd = {
   <Transmission />
   <Coaching />
   <Galas />
-  <ProjectGym />
   <Partners />
   <FinalCta />
 </BaseLayout>

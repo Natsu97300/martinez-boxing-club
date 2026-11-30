@@ -35,7 +35,8 @@ export function startBands(): void {
     gsap
       .timeline({ scrollTrigger: { trigger: heading, start: 'top 85%', toggleActions: 'play none none none' } })
       .to(band, { scaleX: 1, duration: 0.45, ease: 'power3.in' })
-      .set(text, { clipPath: 'inset(0% 0% 0% 0%)' })
+      // Remove the clip entirely once covered: a leftover clip-path could crop multi-line titles.
+      .set(text, { clearProps: 'clipPath' })
       .set(band, { transformOrigin: 'right center' })
       .to(band, { scaleX: 0, duration: 0.6, ease: 'expo.out' });
   });

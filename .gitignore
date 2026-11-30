@@ -25,6 +25,7 @@ pnpm-debug.log*
 
 # source material kept outside the repo (copies live in src/assets and public/)
 Photos frontend/
+Partenaires/
 Logo MBC - provisoire (extrait du flyer).png
 
 # local review screenshots

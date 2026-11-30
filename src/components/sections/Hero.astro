@@ -5,7 +5,7 @@
  */
 import { Picture } from 'astro:assets';
 import Button from '../ui/Button.astro';
-import heroImage from '../../assets/photos/hero-jeune-boxeur.png';
+import heroImage from '../../assets/photos/hero-jeune-boxeur-maillot.png';
 import { club } from '../../data/club';
 import { url } from '../../lib/url';
 ---
@@ -14,7 +14,7 @@ import { url } from '../../lib/url';
   <div class="media">
     <Picture
       src={heroImage}
-      alt="Un jeune boxeur aux mains bandées lance un direct, éclairé par la lumière chaude d’une fenêtre de salle"
+      alt="Un jeune boxeur en tenue Team Martinez, mains bandées, lance un direct dans la lumière chaude d’une fenêtre de salle"
       formats={['avif', 'webp']}
       fallbackFormat="jpg"
       widths={[640, 960, 1280, 1672]}
@@ -34,7 +34,7 @@ import { url } from '../../lib/url';
       <span class="line">Club</span>
     </h1>
     <p class="lede-hero" data-hero-in>
-      Boxe anglaise pour les 6 à 18 ans, à Cayenne. Viens apprendre la discipline, le respect et la confiance en toi.
+      Boxe anglaise pour les 6 à 25 ans, à Cayenne. Viens apprendre la discipline, le respect et la confiance en toi.
     </p>
     <div class="ctas" data-hero-in>
       <Button href={url('/inscription')} size="lg" data-magnetic>Inscrire mon enfant</Button>

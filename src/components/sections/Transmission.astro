@@ -1,7 +1,7 @@
 ---
 /**
  * « Transmission » — photo 11 (two generations of gloves), coach quote.
- * Quote is missing: must be provided and validated by Arnold Martinez.
+ * Quote from club.ts (to be validated by Arnold Martinez before going live).
  * Clip-path inset reveal and character stagger come with the motion step.
  */
 import { Picture } from 'astro:assets';
@@ -27,7 +27,7 @@ import { club } from '../../data/club';
     <h2 id="transmission-title" class="section-heading" data-band>La <em class="accent">transmission</em></h2>
     <figure class="quote">
       <blockquote>
-        <p class="todo">{club.coach.quote} Citation d’{club.coach.name}, à valider par lui.</p>
+        <p>« {club.coach.quote} »</p>
       </blockquote>
       <figcaption>{club.coach.name}, entraîneur du club</figcaption>
     </figure>

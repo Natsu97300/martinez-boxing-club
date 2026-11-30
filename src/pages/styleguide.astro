@@ -15,9 +15,9 @@ import { club } from '../data/club';
 import { contrastRatio, formatRatio, wcagLevel } from '../lib/contrast';
 import { url } from '../lib/url';
 
-import heroImage from '../assets/photos/hero-jeune-boxeur.png';
-import miniBoxe from '../assets/photos/cours-mini-boxe.png';
-import boxeFeminine from '../assets/photos/cours-boxe-feminine.png';
+import heroImage from '../assets/photos/hero-jeune-boxeur-maillot.png';
+import miniBoxe from '../assets/photos/cours-mini-boxe-maillot.png';
+import boxeFeminine from '../assets/photos/cours-boxe-feminine-maillot.png';
 import logo from '../assets/brand/logo-mbc.png';
 
 const HEX = {
@@ -118,7 +118,7 @@ const toc = [
   <section class="opening" aria-labelledby="sg-title">
     <Picture
       src={heroImage}
-      alt="Jeune boxeur en garde, éclairé par la lumière chaude d’une fenêtre de salle"
+      alt="Un jeune boxeur en tenue Team Martinez lance un direct, éclairé par la lumière chaude d’une fenêtre de salle"
       formats={['avif', 'webp']}
       fallbackFormat="jpg"
       widths={[640, 1024, 1440, 1672]}
@@ -310,7 +310,7 @@ const toc = [
             title="Mini-boxe"
             kicker="6 à 9 ans"
             image={miniBoxe}
-            alt="Une fillette frappe dans les pattes d’ours tenues par le coach, sous le regard souriant de trois enfants"
+            alt="En maillot du club, une fillette frappe dans les pattes d’ours tenues par le coach, sous le regard souriant de trois enfants"
             href={url('/cours/mini-boxe')}
           />
           <CourseCard
@@ -318,7 +318,7 @@ const toc = [
             title="Boxe féminine"
             kicker="Pour les jeunes boxeuses"
             image={boxeFeminine}
-            alt="Portrait d’une jeune boxeuse de Guyane, gants aux poings, dans la lumière de la salle"
+            alt="Portrait d’une jeune boxeuse de Guyane en maillot Team Martinez, gants aux poings"
             href={url('/cours/boxe-feminine')}
             imagePosition="center 30%"
           />

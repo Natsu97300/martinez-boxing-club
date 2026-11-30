@@ -5,9 +5,13 @@
  * Vertical mask reveal comes with the motion step.
  */
 import { Picture } from 'astro:assets';
-import coach from '../../assets/photos/encadrement-coach.png';
+import coach from '../../assets/photos/encadrement-coach-maillot.png';
 import { club } from '../../data/club';
 import { url } from '../../lib/url';
+
+/** First title in running text: lowercase first letter only (keeps « Caraïbe »). */
+const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+const coachTitle = club.coach.titles[0] ? lcFirst(club.coach.titles[0]) : '';
 ---
 
 <section class="section coaching" aria-labelledby="coaching-title">
@@ -15,7 +19,7 @@ import { url } from '../../lib/url';
     <figure class="photo">
       <Picture
         src={coach}
-        alt="Le coach, casquette crème, parle aux jeunes du club assis en cercle autour de lui, en maillots noirs et rouges"
+        alt="Le coach, casquette crème, parle aux jeunes du club assis en cercle autour de lui, tous en maillots Martinez Boxing Club"
         formats={['avif', 'webp']}
         fallbackFormat="jpg"
         widths={[480, 720, 960, 1280]}
@@ -27,13 +31,22 @@ import { url } from '../../lib/url';
     <div class="text">
       <h2 id="coaching-title" class="section-heading" data-band>L’encadrement</h2>
       <p class="lead">
-        Vos enfants sont entraînés par {club.coach.name}, ancien boxeur professionnel et coach du club. Le{' '}
+        Vos enfants sont entraînés par {club.coach.name}, ancien boxeur professionnel et {coachTitle}, aujourd’hui
+        coach du club. Le{' '}
         {club.name} est affilié à la {club.federation.name} : chaque jeune pratique avec une licence fédérale.
       </p>
       <dl class="facts">
         <div>
           <dt>Entraîneur</dt>
-          <dd>{club.coach.name}, ancien boxeur professionnel</dd>
+          <dd>{club.coach.name}, {lcFirst(club.coach.origin)}</dd>
+        </div>
+        <div>
+          <dt>Carrière pro</dt>
+          <dd>{club.coach.proCareer.label}, {club.coach.weightClasses.toLowerCase()}</dd>
+        </div>
+        <div>
+          <dt>Palmarès</dt>
+          <dd>{club.coach.titles.join(', ')}</dd>
         </div>
         <div>
           <dt>Fédération</dt>
@@ -42,10 +55,6 @@ import { url } from '../../lib/url';
         <div>
           <dt>Licences</dt>
           <dd>{club.licences.types.map((t) => `${t.code === 'BEA' ? 'BEA (Boxe Éducative Assaut)' : t.label}`).join(' ou ')}</dd>
-        </div>
-        <div>
-          <dt>Parcours</dt>
-          <dd class="todo">{club.coach.career}</dd>
         </div>
       </dl>
       <a class="link" href={url('/club')}>Découvrir le club</a>
