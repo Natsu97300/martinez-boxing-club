@@ -1,0 +1,169 @@
+---
+/**
+ * /cours — the five groups (content collection), shared training slots, BEA / Amateur licences.
+ * The flyer lists two shared slots only: no per-group schedule until the club confirms one.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import CourseCard from '../../components/ui/CourseCard.astro';
+import TrainingSlots from '../../components/ui/TrainingSlots.astro';
+import PageCta from '../../components/sections/PageCta.astro';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Les cours de boxe anglaise, de 6 à 25 ans"
+  description={`Mini-boxe, école de boxe, ados et jeunes adultes, boxe féminine et handiboxe au ${club.name}, à Cayenne. Licence BEA ou Amateur.`}
+>
+  <PageHeader>
+    Les cours
+    <Fragment slot="intro">
+      <p>
+        Cinq groupes, de 6 à 25 ans, pour apprendre la boxe anglaise à son rythme. Tous sont encadrés par{' '}
+        {club.coach.name}, ancien boxeur professionnel.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm courses" aria-labelledby="groupes-title">
+    <div class="page-container">
+      <h2 id="groupes-title" class="sr-only">Les groupes</h2>
+      <ul class="grid">
+        {courses.map((course) => (
+          <li>
+            <CourseCard
+              slug={course.id}
+              title={course.data.title}
+              kicker={course.data.kicker}
+              toConfirm={course.data.status === 'a-confirmer'}
+              image={course.data.photo}
+              alt={course.data.photoAlt}
+              href={url(`/cours/${course.id}`)}
+              imagePosition={course.data.photoPosition}
+            />
+            <p class="summary">{course.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="horaires-title">
+    <div class="page-container two">
+      <div>
+        <h2 id="horaires-title" class="section-heading" data-band>Les horaires</h2>
+        <p class="lede">
+          Deux entraînements par semaine, au {club.venue.name}. Si des horaires différents sont fixés pour certains
+          groupes, ils seront indiqués ici.
+        </p>
+      </div>
+      <TrainingSlots />
+    </div>
+  </section>
+
+  <section id="licences" class="section-sm" aria-labelledby="licences-title">
+    <div class="page-container two">
+      <div>
+        <h2 id="licences-title" class="section-heading" data-band>BEA ou Amateur</h2>
+        <p class="lede">
+          Chaque jeune boxe avec une licence de la {club.federation.name}. Deux licences sont proposées.
+        </p>
+        <p class="validate"><span class="status-tag">Texte à faire valider par le club</span></p>
+      </div>
+      <dl class="licences">
+        <div>
+          <dt>BEA <span>Boxe Éducative Assaut</span></dt>
+          <dd>
+            La boxe éducative. Les touches sont contrôlées et il n’y a aucune recherche de mise hors de combat. On y
+            apprend la technique, la précision et la maîtrise de soi.
+          </dd>
+        </div>
+        <div>
+          <dt>Amateur</dt>
+          <dd>
+            La licence des boxeurs qui veulent aller plus loin et participer aux compétitions amateurs, dans le cadre
+            fixé par la {club.federation.shortName}.
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <PageCta />
+</BaseLayout>
+
+<style>
+  /* Opened photos (hover) extend beyond their cards: never widen the page */
+  .courses {
+    overflow-x: clip;
+  }
+  .grid {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .summary {
+    margin-top: 1rem;
+    color: var(--color-muted);
+    max-width: 40ch;
+  }
+  .two {
+    display: grid;
+    gap: 2.5rem 5rem;
+    align-items: start;
+  }
+  .two .lede {
+    margin-top: 1.25rem;
+  }
+  .validate {
+    margin-top: 1.25rem;
+  }
+  .licences {
+    margin: 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .licences > div {
+    padding-block: 1.5rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  dt {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-2xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  dt span {
+    display: block;
+    margin-top: 0.35rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--text-lg);
+    text-transform: none;
+    color: var(--color-gold);
+  }
+  dd {
+    margin: 0.75rem 0 0;
+    max-width: 52ch;
+  }
+  @media (min-width: 40rem) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .two {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

@@ -1,0 +1,229 @@
+---
+/**
+ * Pre-contact form, sent through Web3Forms (static site, no backend).
+ * Rendered only when PUBLIC_WEB3FORMS_KEY is set (the club creates the key with its own e-mail).
+ * Works without JS (plain POST); with JS, sends in place and announces the result.
+ * Minimal collection, no health data, GDPR notice under the button.
+ */
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+interface Props {
+  accessKey: string;
+}
+const { accessKey } = Astro.props;
+
+const subjects = [
+  'Inscription ou séance d’essai',
+  'Partenariat ou mécénat',
+  'Bénévolat (aide aux devoirs)',
+  'Autre question',
+];
+---
+
+<form class="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="from_name" value={`Site ${club.name}`} />
+  <!-- Honeypot against spam bots -->
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="field">
+    <label for="cf-name">Nom et prénom</label>
+    <input id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-error" />
+    <p class="error" id="cf-name-error" hidden>Indiquez votre nom.</p>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="cf-email">E-mail</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required aria-describedby="cf-email-error" />
+      <p class="error" id="cf-email-error" hidden>Indiquez une adresse e-mail valide, par exemple nom@exemple.fr.</p>
+    </div>
+    <div class="field">
+      <label for="cf-phone">Téléphone <span class="optional">(facultatif)</span></label>
+      <input id="cf-phone" name="phone" type="tel" autocomplete="tel" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="cf-subject">Objet</label>
+    <select id="cf-subject" name="subject">
+      {subjects.map((s) => <option value={s}>{s}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="cf-message">Message</label>
+    <textarea id="cf-message" name="message" rows="6" required aria-describedby="cf-message-hint cf-message-error"
+    ></textarea>
+    <p class="hint" id="cf-message-hint">
+      Merci de ne pas indiquer d’information de santé : le certificat médical se remet au club, sur papier.
+    </p>
+    <p class="error" id="cf-message-error" hidden>Écrivez votre message.</p>
+  </div>
+
+  <button type="submit" class="submit">Envoyer le message</button>
+  <p class="status" role="status" aria-live="polite"></p>
+
+  <p class="gdpr">
+    Vos coordonnées servent uniquement à vous répondre. Elles sont transmises au club par le service Web3Forms et ne sont
+    jamais cédées. <a href={url('/mentions-legales#donnees')}>En savoir plus</a>
+  </p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.contact-form').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.submit')!;
+
+    const check = (field: HTMLInputElement | HTMLTextAreaElement): boolean => {
+      const error = form.querySelector<HTMLElement>(`#${field.id}-error`);
+      const ok = field.checkValidity() && field.value.trim() !== '';
+      field.setAttribute('aria-invalid', String(!ok));
+      if (error) error.hidden = ok;
+      return ok;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+      const results = required.map(check);
+      const firstInvalid = required[results.indexOf(false)];
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      status.textContent = 'Envoi en cours…';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === false) throw new Error('send failed');
+        form.reset();
+        status.textContent = 'Message envoyé. Le club vous répondra au plus vite.';
+      } catch {
+        status.textContent =
+          'Le message n’a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou appelez le club au +594 694 07 63 14.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((field) => {
+      field.addEventListener('blur', () => {
+        if (field.getAttribute('aria-invalid') !== null) check(field);
+      });
+    });
+  });
+</script>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .hp {
+    display: none;
+  }
+  .row {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  label {
+    font-weight: 600;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    background: var(--color-ink);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+    color: var(--color-cream);
+    font: inherit;
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-muted);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 1px;
+    border-color: var(--color-gold);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--color-club-red);
+  }
+  textarea {
+    resize: vertical;
+  }
+  .hint {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .error {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-cream);
+  }
+  .submit {
+    justify-self: start;
+    min-height: 56px;
+    padding: 0.7em 1.8em 0.65em;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: var(--color-club-red);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .submit:hover {
+    background: color-mix(in oklch, var(--color-club-red) 80%, var(--color-ink));
+  }
+  .submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    font-weight: 600;
+    color: var(--color-gold);
+  }
+  .gdpr {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    max-width: 60ch;
+  }
+  .gdpr a {
+    color: var(--color-gold);
+  }
+  @media (min-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 /** Site footer — full crest, practical info, legal line. Static at this stage. */
 import { Image, Picture } from 'astro:assets';
+import PhoneWhatsApp from '../ui/PhoneWhatsApp.astro';
 import logo from '../../assets/brand/logo-mbc.png';
 import gloves from '../../assets/photos/og-gants-bordeaux.png';
 import { club } from '../../data/club';
@@ -53,7 +54,7 @@ const year = new Date().getFullYear();
     <div class="col">
       <h2 class="col-title">Nous joindre</h2>
       <ul class="links">
-        <li><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></li>
+        <li><PhoneWhatsApp size={22}><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp></li>
         <li><a href={`mailto:${club.contact.email}`}>{club.contact.email}</a></li>
       </ul>
       <div class="socials">

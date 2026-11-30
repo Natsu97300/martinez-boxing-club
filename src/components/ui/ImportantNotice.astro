@@ -10,6 +10,7 @@ import { club } from '../../data/club';
 
 <style>
   .important {
+    container-type: inline-size;
     display: grid;
     gap: 0.5rem 2rem;
     padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
@@ -30,10 +31,11 @@ import { club } from '../../data/club';
     line-height: 1.35;
     max-width: 52ch;
   }
-  @media (min-width: 48rem) {
-    .important {
-      grid-template-columns: auto 1fr;
-      align-items: baseline;
+  /* Side by side only when the banner itself is wide enough */
+  @container (min-width: 34rem) {
+    .label,
+    .message {
+      grid-row: 1;
     }
   }
 </style>

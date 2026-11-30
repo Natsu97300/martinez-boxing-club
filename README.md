@@ -21,7 +21,12 @@ Le design system est visible sur `/styleguide` (page non indexée).
 ## Où modifier quoi
 
 - Informations officielles du club (lieu, créneaux, tarif, contacts, dossier) : `src/data/club.ts`
-- Cours (titre, âges, photo, statut) : un fichier par cours dans `src/content/cours/`
+- Liens vers les certificats médicaux FFBoxe (saison 2026-2027) : `registrationFile` dans `src/data/club.ts`, à remplacer à chaque nouvelle saison
+- Cours (titre, âges, photo, statut, description) : un fichier par cours dans `src/content/cours/`
+- Galas : un fichier par gala dans `src/content/galas/` (copier `_exemple.md`, le renommer sans « _ » et remplir date, lieu, titre). Tant qu'aucun gala n'est annoncé, le site affiche « Dates et lieux des prochains galas : à venir » (le build signale alors que la collection est vide, c'est normal)
+- Les quatre valeurs (accueil et page « Le club ») : `src/data/values.ts`
+- Partenaires : `src/data/partners.ts` (logos dans `src/assets/partners/`)
+- Formulaire de contact : masqué tant qu'aucune clé n'est fournie. Le club crée une clé gratuite sur web3forms.com avec son adresse e-mail, puis on la renseigne dans la variable `PUBLIC_WEB3FORMS_KEY` (fichier `.env` en local, variable du déploiement en ligne). Cette clé est publique par nature
 - Animations (GSAP, Lenis) : `src/scripts/motion/` — tout est désactivé avec `prefers-reduced-motion` et le contenu reste visible sans JavaScript
 - Couleurs, typographies, espacements, tokens de mouvement : `@theme` dans `src/styles/global.css`
 - Domaine de production : `https://martinezboxingclub.fr` (dans `astro.config.mjs`, surchargeable par la variable `SITE_URL`).
@@ -33,6 +38,9 @@ Rédigés à partir du ton défini dans CLAUDE.md, sans aucun fait ajouté :
 - Accueil : accroche du hero, manifeste, introductions des sections (cours, infos pratiques, plus qu’un sport, galas, partenaires, appel final)
 - Les 4 valeurs (discipline, respect, réussite scolaire, inclusion)
 - Résumé d’une ligne de chaque cours (`summary` dans `src/content/cours/*.md`)
+- Pages secondaires : présentation du club, accompagnement scolaire, galas, soutenir (partenariat, mécénat), textes d’introduction de chaque page
+- Différence BEA / Amateur (page « Les cours », marquée « Texte à faire valider par le club »)
+- Mentions légales : la phrase sur l’autorisation parentale écrite pour les photos de mineurs doit correspondre à la réalité ; l’hébergeur (GitHub Inc.) change si le site est hébergé chez IWS
 
 ## Sections masquées en attendant des données
 
@@ -55,6 +63,12 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [ ] Description détaillée de chaque cours (`src/content/cours/*.md`)
 - [ ] Code postal du Complexe sportif Arsène Saïbou à confirmer (97300 supposé)
 - [ ] Texte BEA / Amateur à faire valider par le club
+- [ ] Aide aux devoirs : jours, horaires et lieu
+- [x] Modalités de don : fournies (chèque, espèces, virement sur demande, en nature, bénévolat ; réduction d'impôt de 66 %)
+- [ ] Reçus fiscaux : confirmer que le club est bien d'intérêt général (sinon retirer la mention des 66 % de la page « Soutenir »)
+- [ ] (Optionnel) Lien HelloAsso : à renseigner dans `donation.helloassoUrl` (`src/data/club.ts`), le bouton « Faire un don en ligne » apparaît alors
+- [ ] Clé Web3Forms pour activer le formulaire de contact
+- [ ] Page « Le projet » (salle en conteneurs) : retirée du menu, à recréer si le club le souhaite
 - [ ] (Optionnel) Logo en SVG ou PNG haute définition
 - [ ] Favicon simplifié (provisoirement : écusson réduit)
 - [ ] Hébergement à choisir : GitHub Pages (DNS chez IWS) ou hébergement IWS

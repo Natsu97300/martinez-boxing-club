@@ -6,33 +6,8 @@
 import { Picture } from 'astro:assets';
 import devoirs from '../../assets/photos/accompagnement-devoirs-maillot.png';
 import { url } from '../../lib/url';
+import { values } from '../../data/values';
 
-interface Value {
-  title: string;
-  text: string;
-  /** Optional call to action under the text. */
-  cta?: { label: string; href: string };
-}
-
-const values: Value[] = [
-  {
-    title: 'Discipline',
-    text: 'Arriver à l’heure, bander ses mains, écouter le coach. La rigueur apprise au gymnase devient une habitude pour la vie.',
-  },
-  {
-    title: 'Respect',
-    text: 'On salue son partenaire, on respecte l’arbitre et le matériel. Sur le ring comme en dehors, on prend soin des autres.',
-  },
-  {
-    title: 'Réussite scolaire',
-    text: 'Le club accompagne les jeunes à l’école comme à l’entraînement, avec de l’aide aux devoirs et un suivi éducatif. Il recherche des enseignants bénévoles pour renforcer cet accompagnement.',
-    cta: { label: 'Vous êtes enseignant ? Proposez votre aide', href: url('/contact') },
-  },
-  {
-    title: 'Inclusion',
-    text: 'Filles et garçons, de tous les quartiers. La handiboxe ouvre aussi le ring aux enfants en situation de handicap.',
-  },
-];
 ---
 
 <section class="section values" aria-labelledby="values-title">

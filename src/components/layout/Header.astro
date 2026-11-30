@@ -4,6 +4,7 @@
  * Mobile menu uses the native Popover API: works without JavaScript.
  */
 import { Image } from 'astro:assets';
+import PhoneWhatsApp from '../ui/PhoneWhatsApp.astro';
 import logo from '../../assets/brand/logo-mbc.png';
 import { club } from '../../data/club';
 import { url } from '../../lib/url';
@@ -11,12 +12,13 @@ import { url } from '../../lib/url';
 const nav = [
   { label: 'Le club', href: url('/club') },
   { label: 'Les cours', href: url('/cours') },
+  { label: 'Accompagnement', href: url('/accompagnement') },
   { label: 'Galas', href: url('/galas') },
-  { label: 'Le projet', href: url('/projet') },
   { label: 'Soutenir', href: url('/soutenir') },
   { label: 'Contact', href: url('/contact') },
 ];
-const current = Astro.url.pathname;
+const current = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string) => current === href || current.startsWith(`${href}/`);
 ---
 
 <header class="site-header">
@@ -30,7 +32,7 @@ const current = Astro.url.pathname;
       <ul>
         {nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
               <span class="roll"><span class="roll-inner" data-text={item.label}>{item.label}</span></span>
             </a>
           </li>
@@ -39,7 +41,7 @@ const current = Astro.url.pathname;
     </nav>
 
     <div class="actions">
-      <a class="cta" href={url('/inscription')}>Inscription</a>
+      <a class="cta" href={url('/inscription')} aria-current={isCurrent(url('/inscription')) ? 'page' : undefined}>Inscription</a>
       <button class="menu-toggle" type="button" popovertarget="menu-mobile" aria-label="Ouvrir le menu">
         Menu
       </button>
@@ -54,13 +56,13 @@ const current = Astro.url.pathname;
       <nav aria-label="Navigation mobile">
         <ul>
           {nav.map((item, i) => (
-            <li style={`--i: ${i}`}><a href={item.href}>{item.label}</a></li>
+            <li style={`--i: ${i}`}><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
           ))}
           <li style={`--i: ${nav.length}`}><a href={url('/inscription')} class="menu-cta">Inscription</a></li>
         </ul>
       </nav>
       <p class="menu-contact">
-        <a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a>
+        <PhoneWhatsApp><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
       </p>
     </div>
   </div>

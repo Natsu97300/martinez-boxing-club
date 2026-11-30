@@ -1,0 +1,77 @@
+---
+/**
+ * Closing call to action of secondary pages: one red button (registration by default),
+ * an optional secondary link, and the phone number for parents who prefer to call.
+ */
+import Button from '../ui/Button.astro';
+import PhoneWhatsApp from '../ui/PhoneWhatsApp.astro';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+interface Props {
+  title?: string;
+  text?: string;
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+
+const {
+  title = 'Rejoindre le club',
+  text = `Les inscriptions ont lieu à la ${club.registrationPeriod.toLowerCase()}. Une question avant de vous lancer ? Appelez-nous.`,
+  primary = { label: 'Inscrire mon enfant', href: url('/inscription') },
+  secondary,
+} = Astro.props;
+---
+
+<section class="section-sm page-cta" aria-labelledby="page-cta-title">
+  <div class="page-container inner">
+    <div class="text">
+      <h2 id="page-cta-title" class="section-heading" data-band>{title}</h2>
+      <p class="lede">{text}</p>
+    </div>
+    <div class="actions">
+      <Button href={primary.href} size="lg" data-magnetic>{primary.label}</Button>
+      {secondary && <Button href={secondary.href} variant="secondary">{secondary.label}</Button>}
+      <PhoneWhatsApp size={26}><a class="phone" href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-cta {
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .inner {
+    display: grid;
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+  .text .lede {
+    margin-top: 1rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: var(--color-cream);
+  }
+  .phone:hover {
+    color: var(--color-gold);
+  }
+  @media (min-width: 64rem) {
+    .inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

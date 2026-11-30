@@ -1,0 +1,86 @@
+---
+/**
+ * Training slots + venue + map links (values from club.ts).
+ * The flyer lists two slots only: never show per-group times until the club confirms them.
+ */
+import { club } from '../../data/club';
+
+interface Props {
+  /** Hide the map links (e.g. when the page already shows them). */
+  showMap?: boolean;
+}
+const { showMap = true } = Astro.props;
+---
+
+<div class="slots-block">
+  <ul class="slots">
+    {club.training.map((slot) => (
+      <li>
+        <span class="day">{slot.dayLabel}</span>
+        <span class="time">{slot.label}</span>
+      </li>
+    ))}
+  </ul>
+  <address class="venue">
+    <strong>{club.venue.name}</strong><br />
+    {club.venue.street}, {club.venue.city}
+  </address>
+  {
+    showMap && (
+      <p class="maps">
+        <a class="text-link" href={club.venueMaps.google} target="_blank" rel="noopener noreferrer">
+          Itinéraire sur Google Maps<span class="sr-only"> (nouvel onglet)</span>
+        </a>
+        <a class="text-link" href={club.venueMaps.osm} target="_blank" rel="noopener noreferrer">
+          Voir sur OpenStreetMap<span class="sr-only"> (nouvel onglet)</span>
+        </a>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .slots {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .slots li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.9rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .day {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-2xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .time {
+    font-size: var(--text-lg);
+    color: var(--color-gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .venue {
+    margin-top: 1.25rem;
+    font-style: normal;
+    color: var(--color-muted);
+  }
+  .venue strong {
+    font-weight: 600;
+    color: var(--color-cream);
+  }
+  .maps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+  }
+</style>

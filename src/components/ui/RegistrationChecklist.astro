@@ -3,17 +3,19 @@
  * Registration file checklist — interactive, no JavaScript, nothing sent or stored.
  * Progress is counted with CSS counters on checked boxes.
  */
-import { club } from '../../data/club';
+import { club, type FfboxeForm } from '../../data/club';
 
 interface Props {
   idPrefix?: string;
+  /** Keep the legend for assistive tech only (when a visible section title already says it). */
+  hideLegend?: boolean;
 }
-const { idPrefix = 'dossier' } = Astro.props;
+const { idPrefix = 'dossier', hideLegend = false } = Astro.props;
 const total = club.registrationFile.length;
 ---
 
 <fieldset class="checklist">
-  <legend class="legend">Le dossier d’inscription</legend>
+  <legend class:list={['legend', { 'sr-only': hideLegend }]}>Le dossier d’inscription</legend>
   <p class="hint">Cochez chaque pièce prête. Cette liste sert d’aide-mémoire : rien n’est enregistré ni envoyé.</p>
 
   <ol class="items">
@@ -36,7 +38,18 @@ const total = club.registrationFile.length;
                 <span class="sr-only">(nouvel onglet)</span>
               </a>
               <ul>
-                {item.forms.map((form) => <li>{form.label}</li>)}
+                {(item.forms as readonly FfboxeForm[]).map((form) => (
+                  <li>
+                    {form.url ? (
+                      <a class="form-link" href={form.url} target="_blank" rel="noopener noreferrer">
+                        {form.label}
+                        <span class="sr-only"> (PDF, nouvel onglet)</span>
+                      </a>
+                    ) : (
+                      form.label
+                    )}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
@@ -179,6 +192,14 @@ const total = club.registrationFile.length;
     margin: 0;
     padding-left: 1.1rem;
     color: var(--color-muted);
+  }
+  .forms .form-link {
+    color: var(--color-cream);
+    font-weight: 500;
+    text-decoration: underline;
+  }
+  .forms .form-link:hover {
+    color: var(--color-gold);
   }
 
   .progress {

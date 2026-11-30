@@ -1,0 +1,146 @@
+---
+/**
+ * /contact — clickable phone, e-mail, socials, training venue with map links (no embedded map).
+ * The pre-contact form appears only once the club has created its Web3Forms key (PUBLIC_WEB3FORMS_KEY).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhoneWhatsApp from '../components/ui/PhoneWhatsApp.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import TrainingSlots from '../components/ui/TrainingSlots.astro';
+import SocialLinks from '../components/ui/SocialLinks.astro';
+import ContactForm from '../components/ui/ContactForm.astro';
+import { club } from '../data/club';
+
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY?.trim();
+---
+
+<BaseLayout
+  title="Contact et accès au complexe Arsène Saïbou"
+  description={`Contacter le ${club.name} : ${club.contact.phoneDisplay}, ${club.contact.email}. Entraînements au ${club.venue.name}, à Cayenne.`}
+>
+  <PageHeader>
+    Nous <em class="accent">joindre</em>
+    <Fragment slot="intro">
+      <p>
+        Une question sur une inscription, une séance d’essai ou un partenariat ? Appelez le club ou écrivez-lui, il vous
+        répondra.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm" aria-labelledby="coordonnees-title">
+    <div class="page-container grid">
+      <div class="direct">
+        <h2 id="coordonnees-title" class="sr-only">Coordonnées</h2>
+        <div class="channel">
+          <p class="label">Téléphone</p>
+          <PhoneWhatsApp size={40}><a class="big" href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
+        </div>
+        <div class="channel">
+          <p class="label">E-mail</p>
+          <a class="mail" href={`mailto:${club.contact.email}`}>{club.contact.email}</a>
+        </div>
+        <div class="channel">
+          <p class="label">Réseaux sociaux</p>
+          <SocialLinks />
+        </div>
+      </div>
+
+      <div class="venue">
+        <h2 class="venue-title">S’entraîner</h2>
+        <TrainingSlots />
+      </div>
+    </div>
+  </section>
+
+  {
+    formKey && (
+      <section class="section-sm form-section" aria-labelledby="formulaire-title">
+        <div class="page-container two">
+          <div>
+            <h2 id="formulaire-title" class="section-heading" data-band>
+              Écrire au club
+            </h2>
+            <p class="lede">Tous les champs sont obligatoires, sauf le téléphone.</p>
+          </div>
+          <ContactForm accessKey={formKey} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .grid,
+  .two {
+    display: grid;
+    gap: var(--spacing-block) 5rem;
+    align-items: start;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  .direct {
+    display: grid;
+    gap: 2rem;
+  }
+  .channel {
+    padding-top: 1rem;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .label {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    margin-bottom: 0.25rem;
+  }
+  .big {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    /* Sized so « +594 694 07 63 14 » and the WhatsApp glyph stay on one line */
+    font-size: min(var(--text-4xl), 10vw, 5rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .big:hover,
+  .mail:hover {
+    color: var(--color-gold);
+  }
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    /* Shrinks on small screens so the address stays on one line */
+    font-size: min(var(--text-xl), 4.6vw);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .venue {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+  }
+  .venue-title {
+    font-size: var(--text-2xl);
+    margin-bottom: 1.25rem;
+  }
+  .two .lede {
+    margin-top: 1.25rem;
+  }
+  .form-section {
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 7fr 5fr;
+    }
+    .two {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

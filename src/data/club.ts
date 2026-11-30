@@ -23,6 +23,8 @@ export interface TrainingSlot {
 
 export interface FfboxeForm {
   label: string;
+  /** Official PDF on ffboxe.com (never hosted by us). Changes every season. */
+  url?: string;
 }
 
 export interface RegistrationItem {
@@ -68,8 +70,9 @@ export const club = {
       city: 'Cayenne',
       countryCode: 'GF',
     } satisfies Address,
-    /** Hosting provider for the legal notice. */
+    /** Hosting provider for the legal notice — to update if the site moves to IWS hosting. */
     host: 'GitHub Inc.',
+    hostAddress: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',
   },
 
   federation: {
@@ -106,6 +109,12 @@ export const club = {
     countryCode: 'GF',
   } satisfies Address,
 
+  /** Map links for the training venue (no embedded map: CLAUDE.md §5). */
+  venueMaps: {
+    google: 'https://www.google.com/maps/search/?api=1&query=Complexe+sportif+Ars%C3%A8ne+Sa%C3%AFbou+Cayenne',
+    osm: 'https://www.openstreetmap.org/search?query=Complexe%20sportif%20Ars%C3%A8ne%20Sa%C3%AFbou%20Cayenne',
+  },
+
   training: [
     { dayLabel: 'Mercredi', day: 'Wednesday', opens: '16:00', closes: '18:00', label: '16 h 00 – 18 h 00' },
     { dayLabel: 'Samedi', day: 'Saturday', opens: '10:00', closes: '12:00', label: '10 h 00 – 12 h 00' },
@@ -132,9 +141,12 @@ export const club = {
   registrationPeriod: 'Rentrée de septembre',
 
   contact: {
-    phoneDisplay: '0694 07 63 14',
+    /** International format with the French Guiana code (requested by the club, 2026-11-30). */
+    phoneDisplay: '+594 694 07 63 14',
     phoneHref: 'tel:+594694076314',
     phoneE164: '+594694076314',
+    /** Same number on WhatsApp (requested by the club, 2026-11-30). */
+    whatsappHref: 'https://wa.me/594694076314',
     /** Spelling confirmed: « clubo8 » with the letter o, not a zero. */
     email: 'martinezboxingclubo8@gmail.com',
     /** Provided by the club (2026-11-30). TikTok share parameters removed (same page). */
@@ -142,6 +154,17 @@ export const club = {
       facebook: 'https://www.facebook.com/profile.php?id=61556805683442',
       tiktok: 'https://www.tiktok.com/@martinezboxingclub',
     },
+  },
+
+  /** Donations — terms provided by the club (2026-11-30). */
+  donation: {
+    /** What donations fund, in the club's words. */
+    uses:
+      'le matériel, les galas et les voyages, pour que les enfants des quartiers défavorisés découvrent d’autres cultures en rencontrant des clubs de pays différents',
+    /** Income-tax reduction for individuals (stated by the club; requires general-interest status). */
+    taxReductionRate: 66,
+    /** HelloAsso donation page. The online option appears on the site only once this link is set. */
+    helloassoUrl: undefined as string | undefined,
   },
 
   ffboxeFormsUrl: 'https://www.ffboxe.com/certificat-medical',
@@ -152,10 +175,20 @@ export const club = {
       title: 'Certificat médical',
       detail:
         'De moins de 3 mois, sur le formulaire officiel FFBoxe de la saison en cours, rempli et tamponné par le médecin.',
+      /** FFBoxe forms for season 2026-2027 (links provided by the club, 2026-11-30). Update each season. */
       forms: [
-        { label: 'BEA – certificat médical' },
-        { label: 'Amateur – certificat médical' },
-        { label: 'Amateur – certificat ophtalmo' },
+        {
+          label: 'BEA – certificat médical',
+          url: 'https://www.ffboxe.com/wp-content/uploads/2026/07/ffboxe-bea-certificat-medical-saison-2026-2027.pdf',
+        },
+        {
+          label: 'Amateur – certificat médical',
+          url: 'https://www.ffboxe.com/wp-content/uploads/2026/06/FFBoxe_Boxe-Amateur_Certificat-Medecine-Generale_Saison-2026-2027.pdf',
+        },
+        {
+          label: 'Amateur – certificat ophtalmo',
+          url: 'https://www.ffboxe.com/wp-content/uploads/2026/06/FFBoxe_Boxe-Amateur_Certificat-Ophtalmologie_Saison-2026-2027.pdf',
+        },
       ],
     },
     {

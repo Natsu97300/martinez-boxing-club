@@ -246,6 +246,60 @@
     max-width: 52ch;
   }
 
+  /* Shorter rhythm between blocks of secondary pages */
+  .section-sm {
+    padding-block: var(--spacing-block);
+  }
+
+  /* Long-form text (course descriptions, legal notice) */
+  .prose {
+    max-width: 65ch;
+  }
+  .prose > * + * {
+    margin-top: 1em;
+  }
+  .prose h2 {
+    margin-top: 2.25em;
+    font-size: var(--text-2xl);
+  }
+  .prose h3 {
+    margin-top: 1.75em;
+    font-size: var(--text-xl);
+  }
+  .prose h2 + *,
+  .prose h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.2em;
+  }
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+  .prose a {
+    color: var(--color-gold);
+  }
+  .prose a:hover {
+    color: var(--color-cream);
+  }
+  .prose strong {
+    font-weight: 600;
+    color: var(--color-cream);
+  }
+
+  /* Gold text link with a 44px target */
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .text-link:hover {
+    color: var(--color-cream);
+  }
+
   /* "Statut à confirmer" and other factual flags */
   .status-tag {
     display: inline-block;
@@ -289,6 +343,7 @@
 /* Hero intro: hidden only when JS + motion are available (class set inline in <head>).
    A 3 s fallback class reveals everything if the motion script never runs. */
 .motion:not(.motion-fallback) .hero-title,
+.motion:not(.motion-fallback) .page-title,
 .motion:not(.motion-fallback) [data-hero-in] {
   opacity: 0;
 }

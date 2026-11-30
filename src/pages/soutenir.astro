@@ -1,0 +1,392 @@
+---
+/**
+ * /soutenir — partnerships, sponsorship, donations.
+ * Donation terms, uses and the 66 % tax reduction provided by the club (2026-11-30).
+ * Bank details are given on request only, never published. HelloAsso shows once its link is set.
+ * Editorial texts to be validated by the club.
+ */
+import { Image } from 'astro:assets';
+import PhoneWhatsApp from '../components/ui/PhoneWhatsApp.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import { club } from '../data/club';
+import { url } from '../lib/url';
+import { partners } from '../data/partners';
+
+const NB = '\u00a0';
+const mailPartner = `mailto:${club.contact.email}?subject=${encodeURIComponent('Partenariat avec le Martinez Boxing Club')}`;
+const mailDonation = `mailto:${club.contact.email}?subject=${encodeURIComponent('Don au Martinez Boxing Club')}`;
+
+const rate = club.donation.taxReductionRate;
+const exampleGift = 100;
+const exampleCost = exampleGift * (1 - rate / 100);
+
+interface Way {
+  title: string;
+  text: string;
+  link?: { label: string; href: string; external?: boolean };
+}
+
+/** Ways to give. Bank transfer: details on request only. */
+const giving: Way[] = [
+  ...(club.donation.helloassoUrl
+    ? [
+        {
+          title: 'En ligne',
+          text: 'Par carte bancaire, sur notre page HelloAsso.',
+          link: { label: 'Faire un don en ligne', href: club.donation.helloassoUrl, external: true },
+        },
+      ]
+    : []),
+  { title: 'Par chèque', text: `À l’ordre du ${club.name}.` },
+  { title: 'En espèces', text: 'Remises au club, lors d’un entraînement.' },
+  { title: 'Par virement', text: 'Coordonnées bancaires sur demande.', link: { label: 'Les demander par e-mail', href: mailDonation } },
+  { title: 'En nature', text: 'Gants, casques, sacs de frappe, fournitures pour l’aide aux devoirs, transport vers les galas.' },
+  {
+    title: 'En donnant du temps',
+    text: 'Le club recherche notamment des enseignants bénévoles.',
+    link: { label: 'Devenir bénévole', href: url('/accompagnement#benevoles') },
+  },
+];
+
+const ways: Way[] = [
+  {
+    title: 'Partenariat',
+    text: 'Collectivités, entreprises, bailleurs : associez votre structure aux actions du club auprès des jeunes de Cayenne.',
+  },
+  {
+    title: 'Mécénat',
+    text: 'Un soutien financier ou en nature, du matériel par exemple, aide le club à accueillir plus de jeunes dans de bonnes conditions.',
+  },
+  {
+    title: 'Don',
+    text: `Les particuliers peuvent aussi soutenir le club, avec une réduction d’impôt de ${rate}${NB}%.`,
+    link: { label: 'Faire un don', href: '#don' },
+  },
+];
+---
+
+<BaseLayout
+  title="Soutenir le club : partenariat, mécénat, don"
+  description={`Devenez partenaire du ${club.name}, association de boxe anglaise à Cayenne : partenariat, mécénat ou don, au service des jeunes de 6 à 25 ans.`}
+>
+  <PageHeader>
+    Soutenir <em class="accent">le club</em>
+    <Fragment slot="intro">
+      <p>
+        En soutenant le {club.name}, vous aidez les jeunes de Cayenne à grandir par le sport : la boxe, l’aide aux
+        devoirs et la handiboxe.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm" aria-labelledby="pourquoi-title">
+    <div class="page-container two">
+      <h2 id="pourquoi-title" class="section-heading" data-band>Pourquoi <em class="accent">nous</em> soutenir</h2>
+      <div class="prose text">
+        <p>
+          Le club est une association loi 1901 de l’économie sociale et solidaire, créée en {club.legal.foundedYear}. Il
+          s’adresse avant tout aux jeunes des quartiers, de 6 à 25 ans. La licence coûte {club.pricing.label}.
+        </p>
+        <p>
+          Votre soutien finance {club.donation.uses}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="comment-title">
+    <div class="page-container">
+      <h2 id="comment-title" class="section-heading" data-band>Comment nous aider</h2>
+      <ul class="ways">
+        {ways.map((w) => (
+          <li>
+            <h3 class="way-title">{w.title}</h3>
+            <p>{w.text}</p>
+            {w.link && <a class="text-link" href={w.link.href}>{w.link.label}</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="don" class="section-sm don" aria-labelledby="don-title">
+    <div class="page-container">
+      <h2 id="don-title" class="section-heading" data-band>Faire un <em class="accent">don</em></h2>
+      <p class="lede don-lede">Vous pouvez donner de plusieurs façons{NB}: en argent, en matériel ou en temps.</p>
+
+      <div class="don-grid">
+        <div>
+          <h3 class="sub">Comment donner</h3>
+          <ul class="giving">
+            {giving.map((g) => (
+              <li>
+                <h4 class="giving-title">{g.title}</h4>
+                <p>{g.text}</p>
+                {g.link &&
+                  (g.link.external ? (
+                    <a class="text-link" href={g.link.href} target="_blank" rel="noopener noreferrer">
+                      {g.link.label}
+                      <span class="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  ) : (
+                    <a class="text-link" href={g.link.href}>
+                      {g.link.label}
+                    </a>
+                  ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside class="tax" aria-labelledby="tax-title">
+          <h3 id="tax-title" class="sub">Réduction d’impôt</h3>
+          <p class="rate" aria-hidden="true"><span class="figure">{rate}</span><span class="pct">%</span></p>
+          <p class="tax-text">
+            Votre don ouvre droit à une réduction de l’impôt sur le revenu égale à {rate}{NB}% de son montant, dans la
+            limite de 20{NB}% de votre revenu imposable. Un reçu fiscal vous est remis.
+          </p>
+          <p class="example">
+            Exemple{NB}: un don de {exampleGift}{NB}€ ne vous revient qu’à {exampleCost}{NB}€ après réduction d’impôt.
+          </p>
+        </aside>
+      </div>
+
+      <p class="don-contact">
+        Pour toute question sur les dons{NB}:{' '}
+        <PhoneWhatsApp size={22} inline><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
+        {' '}ou <a href={mailDonation}>{club.contact.email}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="partenaires-title">
+    <div class="page-container">
+      <h2 id="partenaires-title" class="section-heading" data-band>Ils nous soutiennent</h2>
+      <ul class="logos">
+        {partners.map((p) => (
+          <li class="tile">
+            <Image src={p.logo} alt={p.name} height={88} densities={[1, 2]} loading="lazy" class="logo" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-sm contact" aria-labelledby="parler-title">
+    <div class="page-container">
+      <div class="call">
+        <h2 id="parler-title" class="section-heading" data-band>Parlons-en</h2>
+        <p class="lede">
+          Pour construire un partenariat ou proposer un soutien, contactez le club par téléphone ou par e-mail.
+        </p>
+        <div class="actions">
+          <Button href={mailPartner} size="lg" data-magnetic>Devenir partenaire</Button>
+          <PhoneWhatsApp size={26}><a class="phone" href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
+        </div>
+        <p class="email"><a class="text-link" href={`mailto:${club.contact.email}`}>{club.contact.email}</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two {
+    display: grid;
+    gap: 2rem 5rem;
+    align-items: start;
+  }
+  .text {
+    font-size: var(--text-lg);
+  }
+
+  .ways {
+    display: grid;
+    gap: 0 3rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-thick) solid var(--color-cream);
+  }
+  .ways li {
+    padding-block: 1.75rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .way-title {
+    font-size: var(--text-2xl);
+    margin-bottom: 0.75rem;
+  }
+  .ways p {
+    color: var(--color-muted);
+    max-width: 40ch;
+  }
+  .ways p.todo {
+    margin-top: 0.5rem;
+    color: var(--color-gold);
+  }
+
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    height: 8rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-white);
+    border-radius: var(--radius-xs);
+  }
+  .tile :global(.logo) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .call {
+    padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+  }
+  .call .lede {
+    margin-top: 1.25rem;
+    color: var(--color-cream);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    text-decoration: none;
+  }
+  .phone:hover {
+    color: var(--color-gold);
+  }
+  .email {
+    margin-top: 0.5rem;
+  }
+  .ways .text-link {
+    margin-top: 0.25rem;
+  }
+
+  /* « Faire un don » */
+  .don {
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .don-lede {
+    margin-top: 1.25rem;
+    max-width: 60ch;
+    color: var(--color-cream);
+  }
+  .don-grid {
+    display: grid;
+    gap: var(--spacing-block) 5rem;
+    align-items: start;
+    margin-top: var(--spacing-block);
+  }
+  .sub {
+    font-size: var(--text-2xl);
+    margin-bottom: 1.25rem;
+  }
+  .giving {
+    display: grid;
+    gap: 0 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-thick) solid var(--color-cream);
+  }
+  .giving li {
+    padding-block: 1.25rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .giving-title {
+    font-size: var(--text-xl);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .giving p {
+    color: var(--color-muted);
+    max-width: 40ch;
+  }
+  .tax {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+  }
+  .rate {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.1em;
+    font-family: var(--font-display);
+    line-height: var(--text-price--line-height);
+  }
+  .figure {
+    font-weight: 900;
+    font-size: var(--text-price);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pct {
+    font-weight: 700;
+    font-size: calc(var(--text-price) * 0.42);
+    color: var(--color-gold);
+    margin-top: 0.08em;
+  }
+  .tax-text {
+    margin-top: 1.5rem;
+  }
+  .example {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .don-contact {
+    margin-top: var(--spacing-block);
+    font-size: var(--text-lg);
+  }
+  .don-contact a {
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .don-contact a:hover {
+    color: var(--color-cream);
+  }
+
+  @media (min-width: 64rem) {
+    .two {
+      grid-template-columns: 5fr 7fr;
+    }
+    .ways {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .don-grid {
+      grid-template-columns: 7fr 5fr;
+    }
+    .giving {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

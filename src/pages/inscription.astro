@@ -1,0 +1,174 @@
+---
+/**
+ * /inscription — faithful to the flyer « Inscriptions & licences » (CLAUDE.md §1.1):
+ * 01 file checklist + FFBoxe forms + Important banner, 02 price and payment, 03 training slots.
+ * Numbering is the flyer's own sequence.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhoneWhatsApp from '../components/ui/PhoneWhatsApp.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import RegistrationChecklist from '../components/ui/RegistrationChecklist.astro';
+import ImportantNotice from '../components/ui/ImportantNotice.astro';
+import PriceBlock from '../components/ui/PriceBlock.astro';
+import TrainingSlots from '../components/ui/TrainingSlots.astro';
+import Button from '../components/ui/Button.astro';
+import { club } from '../data/club';
+import { url } from '../lib/url';
+---
+
+<BaseLayout
+  title="Inscriptions et licences"
+  description={`Inscrire votre enfant au ${club.name} à Cayenne : dossier, certificat médical FFBoxe, licence à ${club.pricing.label}, entraînements le mercredi et le samedi.`}
+>
+  <PageHeader>
+    Inscriptions <em class="accent">&amp;</em> licences
+    <Fragment slot="intro">
+      <p>
+        Les inscriptions ont lieu à la {club.registrationPeriod.toLowerCase()}. Voici tout ce qu’il faut pour inscrire
+        votre enfant : le dossier, le tarif et les horaires d’entraînement.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm" aria-labelledby="dossier-title">
+    <div class="page-container block">
+      <SectionTitle number="01" id="dossier-title">Le dossier</SectionTitle>
+      <div class="file">
+        <RegistrationChecklist idPrefix="inscription" hideLegend />
+        <aside class="side">
+          <ImportantNotice />
+          <div class="flyer">
+            <p>Le flyer officiel reprend toutes ces informations, à imprimer ou à partager.</p>
+            <Button href={url(club.flyerPdf)} variant="secondary" download>
+              Télécharger le flyer (PDF)
+            </Button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="tarif-title">
+    <div class="page-container block">
+      <SectionTitle number="02" id="tarif-title">Le tarif</SectionTitle>
+      <div class="two">
+        <PriceBlock />
+        <div class="licences">
+          <h3 class="h3">Deux licences possibles</h3>
+          <ul class="licence-list">
+            {club.licences.types.map((t) => (
+              <li>
+                <strong>{t.code}</strong>
+                {t.code !== t.label && <span> ({t.label})</span>}
+              </li>
+            ))}
+          </ul>
+          <p class="muted">
+            Les deux sont délivrées par la {club.federation.shortName}. Pour savoir laquelle convient à votre enfant,
+            parlez-en au coach.
+          </p>
+          <a class="text-link" href={url('/cours#licences')}>BEA ou Amateur : quelle différence ?</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="entrainements-title">
+    <div class="page-container block">
+      <SectionTitle number="03" id="entrainements-title">Les entraînements</SectionTitle>
+      <div class="two">
+        <TrainingSlots />
+        <div class="contact">
+          <h3 class="h3">Une question sur le dossier ?</h3>
+          <p class="muted">Le club vous répond par téléphone, sur WhatsApp ou par e-mail.</p>
+          <p class="phone"><PhoneWhatsApp size={32}><a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp></p>
+          <p><a class="text-link" href={`mailto:${club.contact.email}`}>{club.contact.email}</a></p>
+          <p class="closing">{club.closing}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .block {
+    display: grid;
+    gap: var(--spacing-block);
+  }
+  .file,
+  .two {
+    display: grid;
+    gap: var(--spacing-block);
+    align-items: start;
+  }
+  .side {
+    display: grid;
+    gap: 2rem;
+  }
+  .flyer {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    color: var(--color-muted);
+  }
+  .h3 {
+    font-size: var(--text-2xl);
+    margin-bottom: 1rem;
+  }
+  .licence-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-lg);
+  }
+  .licence-list li {
+    padding-block: 0.6rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .licence-list strong {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    text-transform: uppercase;
+  }
+  .muted {
+    color: var(--color-muted);
+    max-width: 48ch;
+  }
+  .phone a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-3xl);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .phone a:hover {
+    color: var(--color-gold);
+  }
+  .closing {
+    margin-top: 2rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--color-gold);
+  }
+  @media (min-width: 64rem) {
+    .file {
+      grid-template-columns: 7fr 5fr;
+      gap: 5rem;
+    }
+    .side {
+      position: sticky;
+      top: 7rem;
+    }
+    .two {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+/** 404 — oversized number, short message, the three most useful destinations. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page introuvable" description="Cette page n’existe pas ou a changé d’adresse." noindex>
+  <section class="page-container notfound">
+    <p class="code" aria-hidden="true">404</p>
+    <h1 class="title">Page introuvable</h1>
+    <p class="lede">Cette page n’existe pas ou a changé d’adresse. Reprenez depuis l’accueil, ou allez droit au but.</p>
+    <div class="actions">
+      <Button href={url('/')}>Retour à l’accueil</Button>
+      <a class="text-link" href={url('/inscription')}>Inscriptions</a>
+      <a class="text-link" href={url('/cours')}>Les cours</a>
+      <a class="text-link" href={url('/contact')}>Contact</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: var(--spacing-block) var(--spacing-section);
+  }
+  .code {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(8rem, 30vw, 22rem);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    color: var(--color-club-red);
+  }
+  .title {
+    margin-top: 1.5rem;
+    font-size: var(--text-3xl);
+  }
+  .lede {
+    margin-top: 1rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: 2rem;
+  }
+</style>

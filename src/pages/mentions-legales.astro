@@ -1,0 +1,100 @@
+---
+/**
+ * /mentions-legales — publisher (club.ts), publication director, host, intellectual property,
+ * image rights of minors, personal data (GDPR), cookies. The head office appears only here.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import { club } from '../data/club';
+
+const office = club.legal.headOffice;
+const hasForm = Boolean(import.meta.env.PUBLIC_WEB3FORMS_KEY?.trim());
+---
+
+<BaseLayout
+  title="Mentions légales"
+  description={`Mentions légales du site du ${club.name} : éditeur, hébergeur, droit à l’image, données personnelles.`}
+>
+  <PageHeader>Mentions légales</PageHeader>
+
+  <section class="section-sm">
+    <div class="page-container">
+      <div class="prose legal">
+        <h2 id="editeur">Éditeur du site</h2>
+        <p>
+          <strong>{club.name}</strong><br />
+          {club.legal.status}, {club.legal.sector.toLowerCase()}<br />
+          RNA : {club.legal.rna}<br />
+          SIREN : {club.legal.siren}, SIRET : {club.legal.siret}<br />
+          Siège social : {office.street}, {office.postalCode} {office.city}<br />
+          Téléphone : <a href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a><br />
+          E-mail : <a href={`mailto:${club.contact.email}`}>{club.contact.email}</a>
+        </p>
+
+        <h2 id="directeur">Directeur de la publication</h2>
+        <p>{club.president.name}, président de l’association.</p>
+
+        <h2 id="hebergeur">Hébergement</h2>
+        <p>
+          {club.legal.host}<br />
+          {club.legal.hostAddress}
+        </p>
+
+        <h2 id="propriete">Propriété intellectuelle</h2>
+        <p>
+          Le logo, les photographies et les textes de ce site sont protégés par le droit d’auteur. Toute reproduction
+          sans autorisation écrite du club est interdite. Les logos des partenaires restent la propriété de leurs
+          titulaires.
+        </p>
+
+        <h2 id="droit-image">Droit à l’image</h2>
+        <p>
+          Les photographies de mineurs publiées sur ce site le sont avec l’autorisation écrite de leurs parents ou
+          représentants légaux. Pour demander le retrait d’une photo, écrivez au club à{' '}
+          <a href={`mailto:${club.contact.email}`}>{club.contact.email}</a> : elle sera retirée dans les meilleurs
+          délais.
+        </p>
+
+        <h2 id="donnees">Données personnelles</h2>
+        <p>
+          Ce site ne demande aucune donnée pour être consulté. La liste du dossier d’inscription se coche dans votre
+          navigateur : rien n’est enregistré ni envoyé.
+        </p>
+        {
+          hasForm ? (
+            <p>
+              Le formulaire de contact collecte votre nom, votre e-mail, votre téléphone si vous le donnez et votre
+              message. Ces données servent uniquement à vous répondre. Elles sont transmises au club par le service
+              Web3Forms et ne sont jamais cédées ni utilisées à des fins commerciales.
+            </p>
+          ) : (
+            <p>
+              Lorsque vous écrivez au club par e-mail, vos coordonnées servent uniquement à vous répondre. Elles ne sont
+              jamais cédées ni utilisées à des fins commerciales.
+            </p>
+          )
+        }
+        <p>
+          Conformément au règlement général sur la protection des données (RGPD), vous pouvez accéder à vos données, les
+          faire rectifier ou supprimer en écrivant à <a href={`mailto:${club.contact.email}`}>{club.contact.email}</a>.
+          Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).
+        </p>
+
+        <h2 id="cookies">Cookies</h2>
+        <p>
+          Ce site n’utilise aucun cookie de suivi ni outil de mesure d’audience. Les liens vers Facebook, TikTok, Google
+          Maps, OpenStreetMap et la FFBoxe ouvrent ces sites, soumis à leurs propres règles.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-bottom: var(--spacing-block);
+  }
+  .legal h2:first-child {
+    margin-top: 0;
+  }
+</style>

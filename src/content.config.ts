@@ -26,4 +26,21 @@ const cours = defineCollection({
     }),
 });
 
-export const collections = { cours };
+/**
+ * Galas — one Markdown file per gala (src/content/galas/AAAA-MM-JJ-nom.md), added by the club.
+ * Upcoming / past is decided from the date at build time. Empty until the club provides dates.
+ */
+const galas = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/galas' }),
+  schema: z.object({
+    title: z.string(),
+    /** Date of the gala, AAAA-MM-JJ. */
+    date: z.coerce.date(),
+    /** Optional start time, e.g. « 18 h 00 ». */
+    time: z.string().optional(),
+    venue: z.string(),
+    city: z.string().default('Cayenne'),
+  }),
+});
+
+export const collections = { cours, galas };

@@ -1,0 +1,221 @@
+---
+/**
+ * /galas — upcoming galas from the « galas » collection (one Markdown file per gala).
+ * Until the club adds dates: « Dates et lieux des prochains galas : à venir ».
+ * Past galas are listed only when there are some; no photo gallery until photos are provided.
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import PageCta from '../components/sections/PageCta.astro';
+import cover from '../assets/photos/galas-maillot.png';
+import { club } from '../data/club';
+import { url } from '../lib/url';
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const all = (await getCollection('galas')).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const upcoming = await Promise.all(
+  all.filter((g) => g.data.date >= today).map(async (g) => ({ gala: g, Content: (await render(g)).Content })),
+);
+const past = all.filter((g) => g.data.date < today).reverse();
+
+const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: 'UTC' });
+const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title="Les galas de boxe du club"
+  description={`Les galas de boxe anglaise du ${club.name} à Cayenne : les jeunes montent sur le ring devant leur famille. Dates et lieux des prochains galas.`}
+>
+  <PageHeader
+    image={cover}
+    imageAlt="Deux jeunes boxeurs casqués, en tenues du club, s’affrontent sur un ring éclairé par un projecteur, sous le regard de l’arbitre et du public"
+    imagePosition="center 40%"
+  >
+    Les galas
+    <Fragment slot="intro">
+      <p>
+        Monter sur le ring devant sa famille, sous les projecteurs, dans un cadre sûr. Les galas récompensent des mois
+        d’entraînement.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm" aria-labelledby="prochains-title">
+    <div class="page-container two">
+      <h2 id="prochains-title" class="section-heading" data-band>Prochains <em class="accent">galas</em></h2>
+      {
+        upcoming.length === 0 ? (
+          <div class="empty">
+            <p class="empty-text">
+              Dates et lieux des prochains galas : <strong>à venir</strong>
+            </p>
+            <p class="muted">
+              Pour être prévenu, suivez le club sur{' '}
+              <a href={club.contact.social.facebook} target="_blank" rel="noopener noreferrer">
+                Facebook<span class="sr-only"> (nouvel onglet)</span>
+              </a>{' '}
+              et{' '}
+              <a href={club.contact.social.tiktok} target="_blank" rel="noopener noreferrer">
+                TikTok<span class="sr-only"> (nouvel onglet)</span>
+              </a>
+              .
+            </p>
+          </div>
+        ) : (
+          <ol class="list">
+            {upcoming.map(({ gala, Content }) => (
+              <li class="gala">
+                <time class="date" datetime={iso(gala.data.date)}>
+                  <span class="day">{dayFmt.format(gala.data.date)}</span>
+                  <span class="month">{monthFmt.format(gala.data.date)}</span>
+                </time>
+                <div class="info">
+                  <h3 class="gala-title">{gala.data.title}</h3>
+                  <p class="where">
+                    {dateFmt.format(gala.data.date)}
+                    {gala.data.time && `, ${gala.data.time}`}
+                    <br />
+                    {gala.data.venue}, {gala.data.city}
+                  </p>
+                  <div class="prose more">
+                    <Content />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    past.length > 0 && (
+      <section class="section-sm" aria-labelledby="passes-title">
+        <div class="page-container two">
+          <h2 id="passes-title" class="section-heading" data-band>
+            Galas passés
+          </h2>
+          <ul class="past">
+            {past.map((g) => (
+              <li>
+                <time datetime={iso(g.data.date)}>{dateFmt.format(g.data.date)}</time>
+                <span>
+                  {g.data.title}, {g.data.venue}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <PageCta
+    title="Monter sur le ring"
+    text="Les galas se préparent tout au long de la saison, à l’entraînement. Pour y participer, tout commence par l’inscription au club."
+    secondary={{ label: 'Devenir partenaire', href: url('/soutenir') }}
+  />
+</BaseLayout>
+
+<style>
+  .two {
+    display: grid;
+    gap: 2rem 5rem;
+    align-items: start;
+  }
+  .empty {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+  }
+  .empty-text {
+    font-size: var(--text-xl);
+    line-height: 1.3;
+  }
+  .empty-text strong {
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .muted {
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+  .muted a {
+    color: var(--color-gold);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-thick) solid var(--color-cream);
+  }
+  .gala {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1.5rem;
+    padding-block: 1.75rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .date {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-top: 0.25rem;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.85;
+  }
+  .day {
+    font-weight: 900;
+    font-size: var(--text-3xl);
+    color: var(--color-club-red);
+  }
+  .month {
+    font-weight: 700;
+    font-size: var(--text-lg);
+    color: var(--color-cream);
+  }
+  .gala-title {
+    font-size: var(--text-2xl);
+  }
+  .where {
+    margin-top: 0.5rem;
+    color: var(--color-gold);
+  }
+  .where::first-letter {
+    text-transform: uppercase;
+  }
+  .more {
+    margin-top: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .past {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .past li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .past time {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  @media (min-width: 64rem) {
+    .two {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+/**
+ * /accompagnement — school support (confirmed by the club, 2026-11-30) and the call for volunteer teachers.
+ * Practical organisation (days, place) not provided yet: [À COMPLÉTER].
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhoneWhatsApp from '../components/ui/PhoneWhatsApp.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import PageCta from '../components/sections/PageCta.astro';
+import Button from '../components/ui/Button.astro';
+import cover from '../assets/photos/accompagnement-devoirs-maillot.png';
+import { club, TO_COMPLETE } from '../data/club';
+import { url } from '../lib/url';
+
+const mailVolunteer = `mailto:${club.contact.email}?subject=${encodeURIComponent('Enseignant bénévole : proposition d’aide')}`;
+---
+
+<BaseLayout
+  title="Accompagnement scolaire et aide aux devoirs"
+  description={`Au ${club.name}, à Cayenne, les jeunes boxeurs sont aussi accompagnés à l’école : aide aux devoirs et suivi éducatif. Le club recherche des enseignants bénévoles.`}
+>
+  <PageHeader
+    image={cover}
+    imageAlt="Autour d’une grande table en bois, des jeunes en maillots du club font leurs devoirs avec un encadrant, gants posés sur le banc"
+    imagePosition="center 40%"
+  >
+    Grandir aussi <em class="accent">à l’école</em>
+    <Fragment slot="intro">
+      <p>
+        Au club, on n’apprend pas seulement à boxer. Les jeunes sont accompagnés dans leur scolarité, avec de l’aide aux
+        devoirs et un suivi éducatif.
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  <section class="section-sm" aria-labelledby="aide-title">
+    <div class="page-container two">
+      <h2 id="aide-title" class="section-heading" data-band>Aide aux devoirs et suivi</h2>
+      <div class="prose text">
+        <p>
+          La discipline apprise à l’entraînement sert aussi en classe : arriver à l’heure, se concentrer, aller au bout
+          de l’effort. Le club prolonge ce travail en aidant les jeunes à faire leurs devoirs et en suivant leur
+          parcours scolaire.
+        </p>
+        <dl class="facts">
+          <div>
+            <dt>Quand et où</dt>
+            <dd class="todo">{TO_COMPLETE} Jours, horaires et lieu de l’aide aux devoirs</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="benevoles" class="section-sm volunteers" aria-labelledby="benevoles-title">
+    <div class="page-container">
+      <div class="call">
+        <h2 id="benevoles-title" class="section-heading" data-band>Enseignants <em class="accent">bénévoles</em></h2>
+        <p class="lede">
+          Le club recherche des enseignants bénévoles pour renforcer l’aide aux devoirs. Vous êtes enseignant et vous
+          souhaitez donner un peu de votre temps aux jeunes du club ? Contactez-nous.
+        </p>
+        <div class="actions">
+          <Button href={mailVolunteer}>Proposer mon aide par e-mail</Button>
+          <PhoneWhatsApp size={26}><a class="phone" href={club.contact.phoneHref}>{club.contact.phoneDisplay}</a></PhoneWhatsApp>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="inclusion-title">
+    <div class="page-container two">
+      <h2 id="inclusion-title" class="section-heading" data-band>Une place pour chacun</h2>
+      <div class="prose text">
+        <p>
+          Filles et garçons, de tous les quartiers : le club accueille tous les jeunes. La handiboxe ouvre aussi le ring
+          aux enfants en situation de handicap.
+        </p>
+        <p><a href={url('/cours/handiboxe')}>Découvrir la handiboxe</a></p>
+      </div>
+    </div>
+  </section>
+
+  <PageCta />
+</BaseLayout>
+
+<style>
+  .two {
+    display: grid;
+    gap: 2rem 5rem;
+    align-items: start;
+  }
+  .text {
+    font-size: var(--text-lg);
+  }
+  .facts {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+    font-size: var(--text-base);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+  }
+  dt {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding-top: 0.15em;
+  }
+  dd {
+    margin: 0;
+  }
+
+  .call {
+    padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+  }
+  .call .lede {
+    margin-top: 1.25rem;
+    color: var(--color-cream);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-xl);
+    text-decoration: none;
+  }
+  .phone:hover {
+    color: var(--color-gold);
+  }
+  @media (min-width: 64rem) {
+    .two {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>
