@@ -1,0 +1,108 @@
+---
+/**
+ * « Les galas » — photo 9 under the spotlights. Upcoming galas are missing: [À COMPLÉTER].
+ * Spotlight cursor effect and staggered list come with the motion step.
+ */
+import { Picture } from 'astro:assets';
+import galas from '../../assets/photos/galas.png';
+import { TO_COMPLETE } from '../../data/club';
+import { url } from '../../lib/url';
+---
+
+<section class="section galas" aria-labelledby="galas-title">
+  <figure class="photo">
+    <Picture
+      src={galas}
+      alt="Deux jeunes boxeurs casqués s’affrontent sur un ring éclairé par un projecteur, sous le regard de l’arbitre et du public"
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[640, 960, 1280, 1672]}
+      sizes="100vw"
+      loading="lazy"
+    />
+    <div class="light-shaft" aria-hidden="true"></div>
+  </figure>
+
+  <div class="page-container grid">
+    <div class="text">
+      <h2 id="galas-title" class="section-heading">Les galas</h2>
+      <p class="lede">
+        Monter sur le ring devant sa famille, sous les projecteurs, dans un cadre sûr. Les galas récompensent des mois
+        d’entraînement.
+      </p>
+      <a class="link" href={url('/galas')}>Tous les galas</a>
+    </div>
+
+    <div class="upcoming">
+      <h3 class="upcoming-title">Prochains galas</h3>
+      <p class="todo">{TO_COMPLETE} Dates et lieux des prochains galas.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .galas {
+    padding-top: 0;
+  }
+  .photo {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    height: clamp(18rem, 43vw, 38rem);
+    overflow: hidden;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--color-ink) 0%, transparent 20%, transparent 65%, var(--color-ink) 100%);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--spacing-block);
+    margin-top: calc(var(--spacing-block) * -0.5);
+    position: relative;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .link:hover {
+    color: var(--color-cream);
+  }
+  .upcoming {
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-top: var(--rule-thick) solid var(--color-gold);
+    border-radius: var(--radius-xs);
+    align-self: start;
+  }
+  .upcoming-title {
+    font-size: var(--text-2xl);
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 7fr 5fr;
+      gap: 5rem;
+    }
+  }
+</style>

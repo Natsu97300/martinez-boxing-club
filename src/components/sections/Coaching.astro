@@ -1,0 +1,129 @@
+---
+/**
+ * « L'encadrement » — editorial split layout, photo 10.
+ * Key message: trained by Arnold Martinez, former pro boxer, in a FFBoxe-affiliated club.
+ * Vertical mask reveal comes with the motion step.
+ */
+import { Picture } from 'astro:assets';
+import coach from '../../assets/photos/encadrement-coach.png';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+---
+
+<section class="section coaching" aria-labelledby="coaching-title">
+  <div class="page-container split">
+    <figure class="photo">
+      <Picture
+        src={coach}
+        alt="Le coach, casquette crème, parle aux jeunes du club assis en cercle autour de lui, en maillots noirs et rouges"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 64rem) 55vw, 100vw"
+        loading="lazy"
+      />
+    </figure>
+
+    <div class="text">
+      <h2 id="coaching-title" class="section-heading">L’encadrement</h2>
+      <p class="lead">
+        Vos enfants sont entraînés par {club.coach.name}, ancien boxeur professionnel et coach du club. Le{' '}
+        {club.name} est affilié à la {club.federation.name} : chaque jeune pratique avec une licence fédérale.
+      </p>
+      <dl class="facts">
+        <div>
+          <dt>Entraîneur</dt>
+          <dd>{club.coach.name}, ancien boxeur professionnel</dd>
+        </div>
+        <div>
+          <dt>Fédération</dt>
+          <dd>{club.federation.affiliation}</dd>
+        </div>
+        <div>
+          <dt>Licences</dt>
+          <dd>{club.licences.types.map((t) => `${t.code === 'BEA' ? 'BEA (Boxe Éducative Assaut)' : t.label}`).join(' ou ')}</dd>
+        </div>
+        <div>
+          <dt>Parcours</dt>
+          <dd class="todo">{club.coach.career}</dd>
+        </div>
+      </dl>
+      <a class="link" href={url('/club')}>Découvrir le club</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split {
+    display: grid;
+    gap: var(--spacing-block);
+    align-items: center;
+  }
+  .photo {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 35% center;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .lead {
+    max-width: 44ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  .facts {
+    margin: 0;
+    border-top: var(--rule-thin) solid var(--color-concrete);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-block: 0.8rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .facts dt {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    padding-top: 0.15em;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .link:hover {
+    color: var(--color-cream);
+  }
+
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: 7fr 5fr;
+      gap: 5rem;
+    }
+    .photo {
+      aspect-ratio: 5 / 6;
+    }
+  }
+  @media (max-width: 26rem) {
+    .facts div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>

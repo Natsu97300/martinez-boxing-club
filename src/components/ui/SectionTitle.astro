@@ -8,11 +8,13 @@ interface Props {
   number: string;
   as?: 'h2' | 'h3';
   id?: string;
+  /** md: compact version for cards and bento blocks. */
+  size?: 'lg' | 'md';
 }
-const { number, as: Tag = 'h2', id } = Astro.props;
+const { number, as: Tag = 'h2', id, size = 'lg' } = Astro.props;
 ---
 
-<div class="section-title">
+<div class:list={["section-title", `section-title--${size}`]}>
   <span class="number" aria-hidden="true">{number}</span>
   <Tag class="title" id={id}>
     <span class="sr-only">{number}. </span><slot />
@@ -41,5 +43,15 @@ const { number, as: Tag = 'h2', id } = Astro.props;
     font-size: var(--text-3xl);
     line-height: 0.9;
     padding-bottom: 0.05em;
+  }
+  .section-title--md {
+    border-bottom-width: 3px;
+    padding-bottom: 0.7rem;
+  }
+  .section-title--md .number {
+    font-size: var(--text-3xl);
+  }
+  .section-title--md .title {
+    font-size: var(--text-2xl);
   }
 </style>

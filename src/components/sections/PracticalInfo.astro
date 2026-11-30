@@ -1,0 +1,249 @@
+---
+/**
+ * « Infos pratiques » — bento grid with the three flyer blocks:
+ * 01 Dossier, 02 Tarif, 03 Entraînements. All values come from club.ts.
+ */
+import SectionTitle from '../ui/SectionTitle.astro';
+import ImportantNotice from '../ui/ImportantNotice.astro';
+import Button from '../ui/Button.astro';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${club.venue.name}, ${club.venue.city}`,
+)}`;
+---
+
+<section id="infos" class="section infos" aria-labelledby="infos-title">
+  <div class="page-container">
+    <div class="head">
+      <h2 id="infos-title" class="section-heading">Infos pratiques</h2>
+      <p class="lede">
+        Inscriptions à la {club.registrationPeriod.toLowerCase()}. Tout ce qu’il faut savoir pour inscrire votre enfant.
+      </p>
+    </div>
+
+    <div class="bento">
+      <article class="cell cell--dossier" aria-labelledby="infos-dossier">
+        <SectionTitle number="01" as="h3" size="md" id="infos-dossier">Dossier</SectionTitle>
+        <ol class="file">
+          {club.registrationFile.map((item) => (
+            <li>
+              <span class="file-title">{item.title}</span>
+              <span class="file-detail">{item.detail}</span>
+            </li>
+          ))}
+        </ol>
+        <a class="link" href={url('/inscription')}>Voir le dossier détaillé et les formulaires FFBoxe</a>
+      </article>
+
+      <article class="cell cell--tarif" aria-labelledby="infos-tarif">
+        <SectionTitle number="02" as="h3" size="md" id="infos-tarif">Tarif</SectionTitle>
+        <p class="price">
+          <span class="figure">{club.pricing.amount}</span><span class="currency">€</span>
+          <span class="period">{club.pricing.period}</span>
+        </p>
+        <p class="note">
+          Licence {club.licences.issuer} {club.licences.types.map((t) => t.code).join(' ou ')}.
+          Règlement : {club.paymentMethods.join(', ').toLowerCase()}.
+        </p>
+      </article>
+
+      <article class="cell cell--slots" aria-labelledby="infos-slots">
+        <SectionTitle number="03" as="h3" size="md" id="infos-slots">Entraînements</SectionTitle>
+        <dl class="slots">
+          {club.training.map((slot) => (
+            <div>
+              <dt>{slot.dayLabel}</dt>
+              <dd>{slot.label}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="venue">
+          {club.venue.name}<br />
+          {club.venue.street}, {club.venue.city}
+        </p>
+        <a class="link" href={mapsUrl} target="_blank" rel="noopener">
+          Voir sur la carte <span class="sr-only">(nouvel onglet)</span>
+        </a>
+      </article>
+    </div>
+
+    <div class="notice">
+      <ImportantNotice />
+    </div>
+
+    <div class="ctas">
+      <Button href={url('/inscription')} size="lg">Préparer l’inscription</Button>
+      <Button href={url(club.flyerPdf)} variant="secondary" size="lg" download>Télécharger le flyer (PDF)</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1rem 4rem;
+    align-items: end;
+  }
+  @media (min-width: 64rem) {
+    .head {
+      grid-template-columns: auto 1fr;
+    }
+    .head .lede {
+      justify-self: end;
+    }
+  }
+
+  .bento {
+    display: grid;
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+    margin-top: var(--spacing-block);
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    background: var(--color-charcoal);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+  }
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: 1.15fr 1fr;
+      grid-template-areas:
+        'dossier tarif'
+        'dossier slots';
+    }
+    .cell--dossier {
+      grid-area: dossier;
+    }
+    .cell--tarif {
+      grid-area: tarif;
+    }
+    .cell--slots {
+      grid-area: slots;
+    }
+  }
+
+  /* 01 Dossier */
+  .file {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: file;
+  }
+  .file li {
+    counter-increment: file;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    column-gap: 0.75rem;
+    padding-block: 0.8rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .file li::before {
+    content: counter(file);
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    color: var(--color-muted);
+  }
+  .file-title {
+    font-weight: 600;
+  }
+  .file-detail {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* 02 Tarif */
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 0.15em;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.8;
+  }
+  .figure {
+    font-weight: 900;
+    font-size: clamp(6rem, 3rem + 9vw, 10.5rem);
+    letter-spacing: -0.03em;
+  }
+  .currency {
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.3rem + 3.8vw, 4.5rem);
+    color: var(--color-gold);
+    margin-top: 0.1em;
+  }
+  .period {
+    flex-basis: 100%;
+    margin-top: 0.75rem;
+    font-weight: 700;
+    font-size: var(--text-2xl);
+  }
+  .note {
+    margin-top: auto;
+    color: var(--color-muted);
+    max-width: 40ch;
+  }
+
+  /* 03 Entraînements */
+  .slots {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .slots div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: var(--rule-thin) solid var(--color-concrete);
+  }
+  .slots dt {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-2xl);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .slots dd {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+  }
+  .venue {
+    color: var(--color-cream);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: auto;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .link:hover {
+    color: var(--color-cream);
+  }
+
+  .notice {
+    margin-top: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

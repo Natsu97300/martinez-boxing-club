@@ -10,7 +10,10 @@ import type { ImageMetadata } from 'astro';
 interface Props {
   slug: string;
   title: string;
-  ages: string;
+  /** Ages or audience, shown above the title. */
+  kicker: string;
+  /** Shows a « Statut à confirmer » flag when the club has not confirmed the activity. */
+  toConfirm?: boolean;
   image: ImageMetadata;
   alt: string;
   href: string;
@@ -18,7 +21,7 @@ interface Props {
   imagePosition?: string;
 }
 
-const { slug, title, ages, image, alt, href, imagePosition = 'center' } = Astro.props;
+const { slug, title, kicker, toConfirm = false, image, alt, href, imagePosition = 'center' } = Astro.props;
 ---
 
 <article class="course-card">
@@ -34,8 +37,9 @@ const { slug, title, ages, image, alt, href, imagePosition = 'center' } = Astro.
       style={`object-position: ${imagePosition}; view-transition-name: cours-${slug};`}
     />
   </div>
+  {toConfirm && <p class="flag"><span class="status-tag">Statut à confirmer</span></p>}
   <div class="body">
-    <p class="ages">{ages}</p>
+    <p class="ages">{kicker}</p>
     <h3 class="title">
       <a href={href}>{title}</a>
     </h3>
@@ -54,8 +58,16 @@ const { slug, title, ages, image, alt, href, imagePosition = 'center' } = Astro.
     isolation: isolate;
   }
   .media,
-  .body {
+  .body,
+  .flag {
     grid-area: 1 / 1;
+  }
+  .flag {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: start;
+    margin: 1rem;
   }
   .media :global(img) {
     width: 100%;

@@ -1,0 +1,42 @@
+---
+/**
+ * Manifesto — large centered statement. Editorial text, to be validated by the club.
+ * Word-by-word scrubbed reveal comes with the motion step.
+ */
+---
+
+<section class="section manifesto" aria-labelledby="manifesto-title">
+  <div class="page-container">
+    <h2 id="manifesto-title" class="sr-only">Notre manifeste</h2>
+    <p class="statement">
+      Ici, on entre par le <em class="accent">respect</em>. On progresse par la{' '}
+      <em class="accent">discipline</em>. Et ce qu’on a reçu, on le <em class="accent">transmet</em> aux plus jeunes.
+    </p>
+    <p class="signature">Team Martinez, Cayenne, depuis 2023</p>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    text-align: center;
+  }
+  .statement {
+    max-width: 22ch;
+    margin-inline: auto;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-4xl);
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .statement .accent {
+    font-size: 1.08em;
+    line-height: 0.8;
+  }
+  .signature {
+    margin-top: 2.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+</style>

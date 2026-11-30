@@ -1,0 +1,83 @@
+---
+/**
+ * Home — full narrative path (CLAUDE.md §4.4), static version.
+ * « Le club en chiffres » is intentionally omitted until the club provides real figures.
+ */
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Manifesto from '../components/sections/Manifesto.astro';
+import CoursesHorizontal from '../components/sections/CoursesHorizontal.astro';
+import PracticalInfo from '../components/sections/PracticalInfo.astro';
+import Values from '../components/sections/Values.astro';
+import Transmission from '../components/sections/Transmission.astro';
+import Coaching from '../components/sections/Coaching.astro';
+import Galas from '../components/sections/Galas.astro';
+import ProjectGym from '../components/sections/ProjectGym.astro';
+import Partners from '../components/sections/Partners.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import { club } from '../data/club';
+import logo from '../assets/brand/logo-mbc.png';
+import ogImage from '../assets/photos/og-gants-bordeaux.png';
+
+const site = Astro.site ?? new URL('https://martinezboxingclub.fr');
+const logoImg = await getImage({ src: logo, width: 510, format: 'png' });
+const ogImg = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+
+// JSON-LD SportsClub (CLAUDE.md §7) — official data only.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsClub',
+  name: club.name,
+  alternateName: club.signature,
+  sport: 'Boxing',
+  url: site.href,
+  logo: new URL(logoImg.src, site).href,
+  image: new URL(ogImg.src, site).href,
+  telephone: club.contact.phoneE164,
+  email: club.contact.email,
+  foundingDate: String(club.legal.foundedYear),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${club.venue.name}, ${club.venue.street}`,
+    postalCode: club.venue.postalCode,
+    addressLocality: club.venue.city,
+    addressCountry: club.venue.countryCode,
+  },
+  openingHoursSpecification: club.training.map((slot) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: `https://schema.org/${slot.day}`,
+    opens: slot.opens,
+    closes: slot.closes,
+  })),
+  priceRange: '100 € / an',
+  memberOf: {
+    '@type': 'SportsOrganization',
+    name: club.federation.name,
+  },
+  identifier: {
+    '@type': 'PropertyValue',
+    propertyID: 'RNA',
+    value: club.legal.rna,
+  },
+};
+---
+
+<BaseLayout
+  title="Club de boxe anglaise à Cayenne pour les 6-18 ans"
+  description="Martinez Boxing Club, boxe anglaise pour enfants et ados de 6 à 18 ans à Cayenne. Club affilié FFBoxe, entraînements le mercredi et le samedi, 100 € par an."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <Hero />
+  <Manifesto />
+  <CoursesHorizontal />
+  <PracticalInfo />
+  <Values />
+  <Transmission />
+  <Coaching />
+  <Galas />
+  <ProjectGym />
+  <Partners />
+  <FinalCta />
+</BaseLayout>

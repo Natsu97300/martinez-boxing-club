@@ -1,7 +1,8 @@
 ---
 /** Site footer — full crest, practical info, legal line. Static at this stage. */
-import { Image } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import logo from '../../assets/brand/logo-mbc.png';
+import gloves from '../../assets/photos/og-gants-bordeaux.png';
 import { club, TO_COMPLETE } from '../../data/club';
 import { url } from '../../lib/url';
 
@@ -9,6 +10,20 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
+  <div class="wordmark-band" aria-hidden="true">
+    <p class="wordmark">MBC</p>
+    <div class="gloves">
+      <Picture
+        src={gloves}
+        alt=""
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        widths={[400, 640, 960]}
+        sizes="(min-width: 64rem) 30vw, 50vw"
+        loading="lazy"
+      />
+    </div>
+  </div>
   <div class="page-container grid">
     <div class="crest">
       <Image
@@ -59,10 +74,51 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    margin-top: var(--spacing-section);
-    border-top: var(--rule-thick) solid var(--color-cream);
     background: var(--color-ink);
-    padding-block: var(--spacing-block) 2rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Oversized wordmark with the hanging gloves (reveal on scroll comes with the motion step) */
+  .wordmark-band {
+    position: relative;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    border-bottom: var(--rule-thick) solid var(--color-cream);
+  }
+  .wordmark {
+    grid-area: 1 / 1;
+    padding-inline: var(--spacing-gutter);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(9rem, 38vw, 34rem);
+    line-height: 0.74;
+    letter-spacing: -0.02em;
+    color: var(--color-cream);
+    transform: translateY(0.06em);
+  }
+  .gloves {
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: stretch;
+    width: min(44%, 30rem);
+    aspect-ratio: 3 / 4;
+    position: relative;
+  }
+  .gloves :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+  .gloves::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--color-ink) 0%, transparent 35%), linear-gradient(to top, var(--color-ink) 0%, transparent 25%);
+  }
+  .grid {
+    padding-top: var(--spacing-block);
   }
   .grid {
     display: grid;
@@ -110,9 +166,6 @@ const year = new Date().getFullYear();
   }
   .links a:hover {
     color: var(--color-gold);
-  }
-  .todo {
-    color: var(--color-muted);
   }
   .legal {
     padding-top: 1.5rem;

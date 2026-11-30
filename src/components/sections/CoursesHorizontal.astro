@@ -1,0 +1,106 @@
+---
+/**
+ * « Nos cours » — five cards in a native scroll-snap row (works on every device).
+ * The pinned horizontal scroll on desktop comes with the motion step.
+ */
+import { getCollection } from 'astro:content';
+import CourseCard from '../ui/CourseCard.astro';
+import { club } from '../../data/club';
+import { url } from '../../lib/url';
+
+const courses = (await getCollection('cours')).sort((a, b) => a.data.order - b.data.order);
+const days = club.training.map((s) => s.dayLabel.toLowerCase()).join(' et le ');
+---
+
+<section id="cours" class="section courses" aria-labelledby="courses-title">
+  <div class="page-container head">
+    <h2 id="courses-title" class="section-heading">Nos cours</h2>
+    <p class="lede">
+      Cinq groupes pour progresser à son rythme. Les entraînements ont lieu le {days}, au {club.venue.name}.
+    </p>
+  </div>
+
+  <div class="rail" role="region" aria-label="Liste des cours, défilement horizontal" tabindex="0">
+    <ul class="track">
+      {courses.map((course) => (
+        <li class="slide">
+          <CourseCard
+            slug={course.id}
+            title={course.data.title}
+            kicker={course.data.kicker}
+            toConfirm={course.data.status === 'a-confirmer'}
+            image={course.data.photo}
+            alt={course.data.photoAlt}
+            href={url(`/cours/${course.id}`)}
+            imagePosition={course.data.photoPosition}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="page-container foot">
+    <a class="more" href={url('/cours')}>Tous les cours et les licences BEA ou Amateur</a>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1rem 4rem;
+    align-items: end;
+  }
+  @media (min-width: 64rem) {
+    .head {
+      grid-template-columns: auto 1fr;
+    }
+    .head .lede {
+      justify-self: end;
+    }
+  }
+
+  .rail {
+    margin-top: var(--spacing-block);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--spacing-gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-concrete) transparent;
+  }
+  .rail:focus-visible {
+    outline-offset: -2px;
+  }
+  .track {
+    display: flex;
+    gap: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+    width: max-content;
+    margin: 0;
+    padding: 0 var(--spacing-gutter) 1.25rem;
+    list-style: none;
+  }
+  .slide {
+    width: clamp(16.5rem, 70vw, 22rem);
+    scroll-snap-align: start;
+  }
+  /* Center the row when it fits (very wide screens) */
+  @media (min-width: 112rem) {
+    .track {
+      margin-inline: auto;
+    }
+  }
+
+  .foot {
+    margin-top: 1.5rem;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .more:hover {
+    color: var(--color-cream);
+  }
+</style>

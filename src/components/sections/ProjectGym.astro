@@ -1,0 +1,139 @@
+---
+/**
+ * « Le projet de salle » — darkened ring-corner texture (photo 12) in the background,
+ * line drawing of a shipping container turned into a gym. Static now; DrawSVG comes with the motion step.
+ */
+import { getImage } from 'astro:assets';
+import texture from '../../assets/photos/texture-coin-ring.png';
+import Button from '../ui/Button.astro';
+import { url } from '../../lib/url';
+
+const bg = await getImage({ src: texture, width: 1600, format: 'webp', quality: 70 });
+
+// Corrugated ribs of the container walls (left and right of the opening).
+const ribs = Array.from({ length: 29 }, (_, i) => 40 + i * 20).filter((x) => x < 200 || x > 440);
+---
+
+<section class="section project" aria-labelledby="project-title" style={`--bg: url(${bg.src})`}>
+  <div class="page-container grid">
+    <div class="text">
+      <h2 id="project-title" class="section-heading">Le projet de <em class="accent">salle</em></h2>
+      <p class="lead">
+        Le club prépare une salle aménagée dans des conteneurs maritimes, ouverte à tous les enfants, y compris en
+        situation de handicap.
+      </p>
+      <div class="ctas">
+        <Button href={url('/projet')} variant="secondary">Découvrir le projet</Button>
+        <a class="link" href={url('/soutenir')}>Soutenir le projet</a>
+      </div>
+    </div>
+
+    <svg
+      class="drawing"
+      viewBox="0 0 640 320"
+      role="img"
+      aria-labelledby="container-svg-title"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <title id="container-svg-title">
+        Dessin d’un conteneur maritime transformé en salle de boxe, avec une grande ouverture vitrée, un sac de frappe,
+        les cordes d’un ring et une rampe d’accès
+      </title>
+      <!-- Ground -->
+      <path class="draw" d="M0 280 H640" />
+      <!-- Container body and rails -->
+      <path class="draw" d="M30 70 H610 V270 H30 Z" />
+      <path class="draw" d="M30 84 H610 M30 256 H610" />
+      <!-- Corner castings -->
+      <path class="draw" d="M30 70 h18 v14 h-18 M592 70 h18 v14 h-18 M30 270 h18 v-14 h-18 M592 270 h18 v-14 h-18" />
+      <!-- Corrugated ribs -->
+      {ribs.map((x) => <path class="draw rib" d={`M${x} 92 V248`} />)}
+      <!-- Opening -->
+      <path class="draw" d="M200 100 H440 V240 H200 Z" />
+      <!-- Ring ropes inside -->
+      <path class="draw rope" d="M262 168 H430 M262 190 H430 M262 212 H430" />
+      <path class="draw" d="M262 160 V240 M430 160 V240" />
+      <!-- Hanging bag -->
+      <path class="draw" d="M228 100 V122" />
+      <rect class="draw" x="216" y="122" width="24" height="62" rx="10" />
+      <!-- Accessibility ramp -->
+      <path class="draw" d="M200 240 L130 280 M440 240 H200" />
+      <!-- Doors with locking bars (right end) -->
+      <path class="draw" d="M540 92 V248 M560 92 V248 M580 92 V248" />
+      <path class="draw" d="M534 160 h12 M554 172 h12 M574 160 h12" />
+    </svg>
+  </div>
+</section>
+
+<style>
+  .project {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .project::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, var(--color-ink) 15%, color-mix(in oklch, var(--color-ink) 70%, transparent) 100%),
+      var(--bg) right center / cover no-repeat;
+    opacity: 0.95;
+  }
+  .grid {
+    display: grid;
+    gap: var(--spacing-block);
+    align-items: center;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .lead {
+    max-width: 40ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-gold);
+    font-weight: 600;
+  }
+  .link:hover {
+    color: var(--color-cream);
+  }
+  .drawing {
+    width: 100%;
+    height: auto;
+    color: var(--color-gold);
+  }
+  .rib {
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+  .rope {
+    color: var(--color-club-red);
+    stroke: var(--color-club-red);
+  }
+
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: 5fr 7fr;
+      gap: 4rem;
+    }
+  }
+</style>
