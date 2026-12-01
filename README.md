@@ -57,6 +57,25 @@ Réglages à faire une seule fois :
 
 La propagation DNS prend de quelques minutes à quelques heures.
 
+Enregistrements de vérification et de sécurité, ajoutés le 01/12/2026. **Ne pas les supprimer.**
+
+| Type | Nom | Valeur | Rôle |
+|---|---|---|---|
+| TXT | @ | `google-site-verification=20Gfxueco_z6LW62mXUN7-YQ1_ADwtrKmzLQ3OgalSI` | Propriété du domaine dans Google Search Console (voir `docs/referencement-google.md`) |
+| TXT | `_github-pages-challenge-Natsu97300` | `930b4d91286694f7733832eece8ad2` | Domaine vérifié sur le compte GitHub (Settings › Pages › Verified domains) : personne d’autre ne peut l’utiliser pour un site GitHub Pages |
+| CAA | @ | `0 issue "letsencrypt.org"` | Seul Let’s Encrypt (utilisé par GitHub Pages) peut délivrer un certificat pour le domaine |
+
+Les enregistrements mail de Gandi (MX, SPF, DMARC, DKIM, SRV, webmail) sont conservés tels quels.
+
+**DNSSEC** est activé chez Gandi (LiveDNS gère les clés automatiquement). ⚠️ Avant de changer un jour de serveurs DNS ou de bureau d’enregistrement, **désactiver DNSSEC d’abord**, sinon le domaine devient inaccessible.
+
+### Sécurité
+
+- **HTTPS forcé** (Settings › Pages › « Enforce HTTPS »), certificat Let’s Encrypt renouvelé automatiquement par GitHub.
+- **Politique de sécurité du contenu (CSP)** dans chaque page (`security.csp` dans `astro.config.mjs`) : seuls les scripts du site et l’envoi du formulaire vers Web3Forms sont autorisés. Tout nouveau service externe (vidéo, carte, statistiques…) doit y être ajouté, sinon le navigateur le bloque.
+- **Alertes Dependabot** et protection contre l’envoi de secrets activées sur le dépôt (Settings › Advanced Security).
+- À vérifier par les responsables des comptes : double authentification sur GitHub, Gandi et Google ; renouvellement automatique et verrou de transfert du domaine chez Gandi ; jeton GitHub limité au dépôt, avec date d’expiration.
+
 Formulaire de contact : une fois la clé Web3Forms obtenue, l’ajouter dans le dépôt (Settings › Secrets and variables › Actions › onglet Variables) sous le nom `PUBLIC_WEB3FORMS_KEY`, puis relancer le déploiement.
 
 ## Contrôle qualité (30/11/2026)
