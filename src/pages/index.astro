@@ -29,7 +29,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SportsClub',
   name: club.name,
-  alternateName: club.signature,
+  alternateName: [club.shortName, club.signature],
   sport: 'Boxing',
   url: site.href,
   logo: new URL(logoImg.src, site).href,
@@ -38,6 +38,7 @@ const jsonLd = {
   email: club.contact.email,
   sameAs: [club.contact.social.facebook, club.contact.social.tiktok],
   foundingDate: String(club.legal.foundedYear),
+  areaServed: { '@type': 'AdministrativeArea', name: 'Guyane' },
   address: {
     '@type': 'PostalAddress',
     streetAddress: `${club.venue.name}, ${club.venue.street}`,
@@ -62,13 +63,24 @@ const jsonLd = {
     value: club.legal.rna,
   },
 };
+
+// WebSite schema: lets Google show « Martinez Boxing Club » as the site name and match « MBC ».
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: club.name,
+  alternateName: [club.shortName, club.signature],
+  url: site.href,
+  inLanguage: 'fr',
+};
 ---
 
 <BaseLayout
-  title="Club de boxe anglaise à Cayenne pour les 6-25 ans"
-  description="Martinez Boxing Club, boxe anglaise pour les jeunes de 6 à 25 ans à Cayenne. Club affilié FFBoxe, entraînements le mercredi et le samedi, 100 € par an."
+  title="Club de boxe anglaise à Cayenne, Guyane (MBC)"
+  description="Le Martinez Boxing Club (MBC), club de boxe anglaise à Cayenne, en Guyane, pour les 6-25 ans. Affilié FFBoxe, entraînements mercredi et samedi, 100 € par an."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
 
   <Hero />
   <Manifesto />

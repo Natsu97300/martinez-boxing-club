@@ -18,7 +18,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 <BaseLayout
   title="Le club : histoire, coach et valeurs"
-  description={`Le ${club.name}, association de boxe anglaise créée en ${club.legal.foundedYear} à Cayenne, affiliée à la FFBoxe. Entraîneur : ${club.coach.name}, ancien boxeur professionnel.`}
+  description={`Le ${club.name}, association de boxe anglaise créée en ${club.legal.foundedYear} à Cayenne, en Guyane, affiliée à la FFBoxe. Entraîneur : ${club.coach.name}, ancien boxeur professionnel.`}
 >
   <PageHeader
     image={cover}
@@ -41,7 +41,7 @@ const lcFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
       </div>
       <div class="prose story">
         <p>
-          Le {club.name}, la « {club.signature} », est une association déclarée (loi 1901) créée en{' '}
+          Le {club.name} (MBC), la « {club.signature} », est une association déclarée (loi 1901) créée en{' '}
           {club.legal.foundedYear}. Elle s’adresse avant tout aux enfants et aux adolescents.
         </p>
         <p>
