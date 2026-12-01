@@ -33,13 +33,15 @@ Le design system est visible sur `/styleguide` (page non indexée).
 
 ## Mise en ligne (GitHub Pages)
 
+Dépôt : https://github.com/Natsu97300/martinez-boxing-club
+
 Chaque envoi sur la branche `main` du dépôt GitHub reconstruit et publie le site automatiquement
 (`.github/workflows/deploy.yml`, onglet « Actions » du dépôt, 2 à 3 minutes).
 
 Réglages à faire une seule fois :
 
 1. **GitHub**, dans le dépôt : Settings › Pages › Source : « GitHub Actions ». Puis Custom domain : `martinezboxingclub.fr`, et cocher « Enforce HTTPS » dès que GitHub le propose.
-2. **IWS**, dans la zone DNS du domaine `martinezboxingclub.fr` (supprimer les anciens enregistrements A / AAAA / CNAME de la racine et de `www`, par exemple ceux d’une page de parking) :
+2. **Gandi** (admin.gandi.net › Noms de domaine › `martinezboxingclub.fr` › Enregistrements DNS) : supprimer les anciens enregistrements A / AAAA / CNAME de la racine et de `www` (page de parking et redirection web Gandi), puis ajouter :
 
 | Type | Nom | Valeur |
 |---|---|---|
@@ -51,7 +53,7 @@ Réglages à faire une seule fois :
 | AAAA | @ | 2606:50c0:8001::153 |
 | AAAA | @ | 2606:50c0:8002::153 |
 | AAAA | @ | 2606:50c0:8003::153 |
-| CNAME | www | `<nom-du-compte-github>.github.io` |
+| CNAME | www | `natsu97300.github.io.` |
 
 La propagation DNS prend de quelques minutes à quelques heures.
 
@@ -113,4 +115,4 @@ Ne rien inventer : ces éléments restent affichés « [À COMPLÉTER] » tant q
 - [ ] Page « Le projet » (salle en conteneurs) : retirée du menu, à recréer si le club le souhaite
 - [ ] (Optionnel) Logo en SVG ou PNG haute définition
 - [ ] Favicon simplifié (provisoirement : écusson réduit)
-- [x] Hébergement : GitHub Pages, nom de domaine chez IWS (voir « Mise en ligne »)
+- [x] Hébergement : GitHub Pages, nom de domaine chez Gandi (voir « Mise en ligne »)

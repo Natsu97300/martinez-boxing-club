@@ -70,7 +70,7 @@ export const club = {
       city: 'Cayenne',
       countryCode: 'GF',
     } satisfies Address,
-    /** Hosting provider for the legal notice — to update if the site moves to IWS hosting. */
+    /** Hosting provider for the legal notice — to update if the site moves to another host. */
     host: 'GitHub Inc.',
     hostAddress: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',
   },
