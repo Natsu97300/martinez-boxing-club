@@ -47,7 +47,7 @@
 | Règlement | Espèces · Chèque à l'ordre du club · Virement bancaire |
 | Inscriptions | Rentrée de septembre |
 | Téléphone | **0694 07 63 14** (lien `tel:+594694076314`) |
-| E-mail | **martinezboxingclubo8@gmail.com** (orthographe confirmée : « clubo8 » avec la lettre **o**, pas un zéro) |
+| E-mail | **contact@martinezboxingclub.fr** (adresse sur le domaine du club depuis le 03/12/2026, redirigée par ImprovMX vers la boîte Gmail du club ; ancienne adresse affichée : martinezboxingclubo8@gmail.com) |
 | Formulaires FFBoxe | https://www.ffboxe.com/certificat-medical (renvoyer vers ce lien, **ne pas héberger** les formulaires : ils changent chaque saison) |
 
 **Dossier d'inscription** (à afficher sous forme de *checklist* interactive, cochable, sans envoi de données) :

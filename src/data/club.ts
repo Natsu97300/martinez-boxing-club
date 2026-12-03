@@ -147,8 +147,12 @@ export const club = {
     phoneE164: '+594694076314',
     /** Same number on WhatsApp (requested by the club, 2026-11-30). */
     whatsappHref: 'https://wa.me/594694076314',
-    /** Spelling confirmed: « clubo8 » with the letter o, not a zero. */
-    email: 'martinezboxingclubo8@gmail.com',
+    /**
+     * Club address on its own domain (2026-12-03), forwarded by ImprovMX to the club's Gmail.
+     * Matches the website domain so nonprofit programs (Google for Nonprofits / Goodstack)
+     * can verify affiliation. Previous address: martinezboxingclubo8@gmail.com.
+     */
+    email: 'contact@martinezboxingclub.fr',
     /** Provided by the club (2026-11-30). TikTok share parameters removed (same page). */
     social: {
       facebook: 'https://www.facebook.com/profile.php?id=61556805683442',
