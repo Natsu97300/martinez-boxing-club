@@ -27,6 +27,8 @@ interface Props {
   ogImage?: ImageMetadata;
   ogImageAlt?: string;
   noindex?: boolean;
+  /** Name of this page in the breadcrumb trail (search results). Defaults to the section name. */
+  crumb?: string;
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   ogImage = defaultOg,
   ogImageAlt = 'Gants de boxe bordeaux suspendus dans la lumière chaude de la salle',
   noindex = false,
+  crumb,
 } = Astro.props;
 
 const fullTitle = title === club.name ? title : `${title} | ${club.name}`;
@@ -42,6 +45,38 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 
 const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
 const ogUrl = Astro.site ? new URL(og.src, Astro.site).href : og.src;
+
+// BreadcrumbList JSON-LD for inner pages: Accueil › section › page (shown as the URL path in Google results).
+const sectionNames: Record<string, string> = {
+  club: 'Le club',
+  cours: 'Les cours',
+  inscription: 'Inscription',
+  accompagnement: 'Accompagnement',
+  galas: 'Galas',
+  soutenir: 'Soutenir',
+  contact: 'Contact',
+  'mentions-legales': 'Mentions légales',
+};
+const segments = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/').split('/').filter(Boolean);
+const breadcrumbLd =
+  Astro.site && !noindex && segments.length > 0 && sectionNames[segments[0]]
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { name: 'Accueil', path: '/' },
+          ...segments.map((segment, i) => ({
+            name: i === segments.length - 1 && crumb ? crumb : (sectionNames[segment] ?? segment),
+            path: `/${segments.slice(0, i + 1).join('/')}/`,
+          })),
+        ].map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: item.name,
+          item: new URL(url(item.path), Astro.site).href,
+        })),
+      }
+    : undefined;
 
 // Interim favicon: scaled official crest (a simplified mark is still to be designed).
 const favicon32 = await getImage({ src: logo, width: 32, height: 32, fit: 'contain', format: 'png' });
@@ -90,6 +125,7 @@ const appleIcon = await getImage({ src: logo, width: 180, height: 180, fit: 'con
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
     <slot name="head" />
   </head>
   <body>

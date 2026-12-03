@@ -32,12 +32,17 @@ interface Props {
 
 const { course, prev, next } = Astro.props;
 const { Content } = await render(course);
-const { title, kicker, photo, photoAlt, photoPosition, status, summary } = course.data;
+const { title, kicker, photo, photoAlt, photoPosition, status, summary, seoTitle } = course.data;
+
+// Search snippet: ~150 characters, lower-case summary after the colon, club name only when it fits.
+const lead = `${title} (${kicker.toLowerCase()}) à Cayenne, en Guyane : ${summary.charAt(0).toLowerCase()}${summary.slice(1)}`;
+const seoDescription = lead.length < 130 ? `${lead} Au ${club.name}.` : lead;
 ---
 
 <BaseLayout
-  title={`${title} (${kicker.toLowerCase()}), boxe anglaise à Cayenne, Guyane`}
-  description={`${title}, ${kicker.toLowerCase()} : ${summary} Au ${club.name}, à Cayenne, en Guyane.`}
+  title={seoTitle ?? `${title} à Cayenne, Guyane`}
+  description={seoDescription}
+  crumb={title}
   ogImage={photo}
   ogImageAlt={photoAlt}
 >

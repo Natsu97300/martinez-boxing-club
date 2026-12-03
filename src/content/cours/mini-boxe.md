@@ -7,6 +7,7 @@ photoAlt: En maillot du club, une fillette tend le bras vers les pattes d’ours
 photoPosition: 40% center
 status: propose
 summary: Les premiers pas sur le tapis, coordination, équilibre et jeu, toujours dans le respect du partenaire.
+seoTitle: Mini-boxe 6-9 ans à Cayenne, Guyane
 ---
 
 La mini-boxe fait découvrir la boxe anglaise aux plus jeunes, par le jeu. Les enfants apprennent à se déplacer, à garder leur équilibre et à coordonner leurs gestes, sans jamais chercher à faire mal.

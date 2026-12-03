@@ -7,6 +7,7 @@ photoAlt: Un adolescent en fauteuil roulant, en maillot du club, gants aux poing
 photoPosition: 35% center
 status: propose
 summary: La boxe adaptée aux jeunes en situation de handicap.
+seoTitle: Handiboxe à Cayenne, Guyane
 ---
 
 La handiboxe permet aux jeunes en situation de handicap de découvrir la boxe anglaise, adaptée à leurs capacités. Debout ou en fauteuil, chacun travaille la technique, la coordination et la condition physique, en toute sécurité.

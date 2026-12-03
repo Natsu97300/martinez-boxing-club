@@ -7,6 +7,7 @@ photoAlt: Deux jeunes casqués en tenue du club échangent sur le ring, gants bo
 photoPosition: 55% center
 status: propose
 summary: Technique, condition physique et préparation, en licence BEA ou Amateur.
+seoTitle: Boxe ados et jeunes adultes à Cayenne
 ---
 
 À partir de 14 ans, la boxe devient plus exigeante. Les jeunes perfectionnent leur technique, développent leur condition physique et apprennent à gérer l’effort sur la durée d’un round.

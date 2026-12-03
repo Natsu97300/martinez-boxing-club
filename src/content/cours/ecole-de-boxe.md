@@ -7,6 +7,7 @@ photoAlt: Six jeunes casqués en maillots du club s’entraînent en garde, alig
 photoPosition: 60% center
 status: propose
 summary: Les bases techniques de la boxe anglaise, apprises pas à pas.
+seoTitle: École de boxe 10-13 ans à Cayenne, Guyane
 ---
 
 L’école de boxe apprend aux jeunes les bases techniques de la boxe anglaise, pas à pas. La garde, les déplacements, les coups droits, les esquives : chaque geste est expliqué, répété et corrigé.

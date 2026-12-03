@@ -7,6 +7,7 @@ photoAlt: Portrait d’une jeune boxeuse de Guyane en maillot Team Martinez, gan
 photoPosition: center 30%
 status: propose
 summary: Une place pour les filles sur le ring, avec le même niveau d’exigence et d’attention.
+seoTitle: Boxe féminine à Cayenne, Guyane
 ---
 
 Le ring n’est pas réservé aux garçons. Au club, les filles apprennent la boxe anglaise avec le même niveau d’exigence et la même attention que tous les jeunes.

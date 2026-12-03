@@ -24,12 +24,37 @@ const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeri
 const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: 'UTC' });
 const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+// Event JSON-LD for each upcoming gala (Google can show the date in search results).
+// Time « 18 h 00 » becomes 18:00 in Guyane time (UTC−3); without a time, the date alone.
+const startDate = (d: Date, time?: string) => {
+  const m = time?.match(/(\d{1,2})\s*h\s*(\d{2})?/);
+  return m ? `${iso(d)}T${m[1].padStart(2, '0')}:${m[2] ?? '00'}:00-03:00` : iso(d);
+};
+const site = Astro.site ?? new URL('https://martinezboxingclub.fr');
+const eventsLd = upcoming.map(({ gala }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name: gala.data.title,
+  sport: 'Boxing',
+  startDate: startDate(gala.data.date, gala.data.time),
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: {
+    '@type': 'Place',
+    name: gala.data.venue,
+    address: { '@type': 'PostalAddress', addressLocality: gala.data.city, addressCountry: 'GF' },
+  },
+  organizer: { '@type': 'SportsClub', name: club.name, url: site.href },
+  url: new URL(url('/galas/'), site).href,
+}));
 ---
 
 <BaseLayout
-  title="Les galas de boxe du club"
-  description={`Les galas de boxe anglaise du ${club.name} à Cayenne, en Guyane : les jeunes montent sur le ring devant leur famille. Dates et lieux des prochains galas.`}
+  title="Galas de boxe à Cayenne, Guyane"
+  description={`Les galas de boxe anglaise du ${club.name} à Cayenne, en Guyane : les jeunes montent sur le ring devant leur famille. Prochaines dates.`}
 >
+  {eventsLd.length > 0 && <script slot="head" type="application/ld+json" set:html={JSON.stringify(eventsLd)} />}
   <PageHeader
     image={cover}
     imageAlt="Deux jeunes boxeurs casqués, en tenues du club, s’affrontent sur un ring éclairé par un projecteur, sous le regard de l’arbitre et du public"
@@ -38,8 +63,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     Les galas
     <Fragment slot="intro">
       <p>
-        Monter sur le ring devant sa famille, sous les projecteurs, dans un cadre sûr. Les galas récompensent des mois
-        d’entraînement.
+        Monter sur le ring devant sa famille, sous les projecteurs, dans un cadre sûr. Les galas de boxe anglaise du club, en
+        Guyane, récompensent des mois d’entraînement.
       </p>
     </Fragment>
   </PageHeader>

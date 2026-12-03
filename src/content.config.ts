@@ -23,6 +23,8 @@ const cours = defineCollection({
       status: z.enum(['propose', 'a-confirmer']),
       /** One-line editorial summary — to be validated by the club. */
       summary: z.string(),
+      /** Search-result title (~40 characters; the club name is appended). Defaults to « {title} à Cayenne, Guyane ». */
+      seoTitle: z.string().optional(),
     }),
 });
 
