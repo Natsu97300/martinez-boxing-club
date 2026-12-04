@@ -2,9 +2,10 @@
 /**
  * /galas — upcoming galas from the « galas » collection (one Markdown file per gala).
  * Until the club adds dates: « Dates et lieux des prochains galas : à venir ».
- * Past galas are listed only when there are some; no photo gallery until photos are provided.
+ * Past galas are listed only when there are some; a past gala with a `video` gets a « Retour en images » player.
  */
 import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/layout/PageHeader.astro';
 import PageCta from '../components/sections/PageCta.astro';
@@ -19,6 +20,17 @@ const upcoming = await Promise.all(
   all.filter((g) => g.data.date >= today).map(async (g) => ({ gala: g, Content: (await render(g)).Content })),
 );
 const past = all.filter((g) => g.data.date < today).reverse();
+// Past galas with a video: a native player (preload="none": nothing is downloaded before « play »).
+const withVideo = await Promise.all(
+  past
+    .filter((g) => g.data.video)
+    .map(async (g) => ({
+      gala: g,
+      Content: (await render(g)).Content,
+      poster: await getImage({ src: g.data.video!.poster, width: 1600, format: 'webp', quality: 72 }),
+    })),
+);
+const pastList = past.filter((g) => !g.data.video);
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: 'UTC' });
@@ -48,6 +60,19 @@ const eventsLd = upcoming.map(({ gala }) => ({
   organizer: { '@type': 'SportsClub', name: club.name, url: site.href },
   url: new URL(url('/galas/'), site).href,
 }));
+
+// VideoObject JSON-LD for each gala video (video results in search engines).
+const videosLd = withVideo.map(({ gala, poster }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: `${gala.data.title} : l’aftermovie`,
+  description: gala.data.video!.description,
+  thumbnailUrl: new URL(poster.src, site).href,
+  uploadDate: iso(gala.data.date),
+  duration: gala.data.video!.duration,
+  contentUrl: new URL(url(gala.data.video!.src), site).href,
+  publisher: { '@type': 'SportsClub', name: club.name, url: site.href },
+}));
 ---
 
 <BaseLayout
@@ -55,6 +80,7 @@ const eventsLd = upcoming.map(({ gala }) => ({
   description={`Les galas de boxe anglaise du ${club.name} à Cayenne, en Guyane : les jeunes montent sur le ring devant leur famille. Prochaines dates.`}
 >
   {eventsLd.length > 0 && <script slot="head" type="application/ld+json" set:html={JSON.stringify(eventsLd)} />}
+  {videosLd.length > 0 && <script slot="head" type="application/ld+json" set:html={JSON.stringify(videosLd)} />}
   <PageHeader
     image={cover}
     imageAlt="Deux jeunes boxeurs casqués, en tenues du club, s’affrontent sur un ring éclairé par un projecteur, sous le regard de l’arbitre et du public"
@@ -119,14 +145,67 @@ const eventsLd = upcoming.map(({ gala }) => ({
   </section>
 
   {
-    past.length > 0 && (
+    withVideo.length > 0 && (
+      <section class="section-sm" aria-labelledby="images-title">
+        <div class="page-container">
+          <h2 id="images-title" class="section-heading" data-band>
+            Retour en <em class="accent">images</em>
+          </h2>
+          {withVideo.map(({ gala, Content, poster }) => (
+            <article class="replay" aria-labelledby={`video-${gala.id}`}>
+              <div class="player">
+                <video
+                  controls
+                  preload="none"
+                  playsinline
+                  poster={poster.src}
+                  width="1920"
+                  height="1080"
+                  aria-describedby={`video-desc-${gala.id}`}
+                >
+                  <source src={url(gala.data.video!.src)} type="video/mp4" />
+                  <a href={url(gala.data.video!.src)}>Télécharger la vidéo (MP4)</a>
+                </video>
+              </div>
+              <div class="replay-info">
+                <p class="replay-kicker">Aftermovie</p>
+                <h3 id={`video-${gala.id}`} class="gala-title">
+                  {gala.data.title}
+                </h3>
+                <p class="where">
+                  {dateFmt.format(gala.data.date)}
+                  <br />
+                  {gala.data.venue}, {gala.data.city}
+                  {gala.data.organizer && (
+                    <>
+                      <br />
+                      Organisé par le {gala.data.organizer}
+                    </>
+                  )}
+                </p>
+                <p id={`video-desc-${gala.id}`} class="sr-only">
+                  {gala.data.video!.description}
+                </p>
+                <div class="prose more">
+                  <Content />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    pastList.length > 0 && (
       <section class="section-sm" aria-labelledby="passes-title">
         <div class="page-container two">
           <h2 id="passes-title" class="section-heading" data-band>
             Galas passés
           </h2>
           <ul class="past">
-            {past.map((g) => (
+            {pastList.map((g) => (
               <li>
                 <time datetime={iso(g.data.date)}>{dateFmt.format(g.data.date)}</time>
                 <span>
@@ -221,6 +300,45 @@ const eventsLd = upcoming.map(({ gala }) => ({
   .more {
     margin-top: 0.75rem;
     color: var(--color-muted);
+  }
+
+  .replay {
+    display: grid;
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: var(--rule-thick) solid var(--color-cream);
+  }
+  .player {
+    position: relative;
+    background: var(--color-ink);
+    border: var(--rule-thin) solid var(--color-concrete);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+  }
+  .player video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--color-ink);
+  }
+  .replay-kicker {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-lg);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-club-red);
+  }
+  .replay .gala-title {
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 64rem) {
+    .replay {
+      grid-template-columns: 8fr 4fr;
+    }
   }
 
   .past {

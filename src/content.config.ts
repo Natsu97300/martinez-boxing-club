@@ -34,15 +34,29 @@ const cours = defineCollection({
  */
 const galas = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/galas' }),
-  schema: z.object({
-    title: z.string(),
-    /** Date of the gala, AAAA-MM-JJ. */
-    date: z.coerce.date(),
-    /** Optional start time, e.g. « 18 h 00 ». */
-    time: z.string().optional(),
-    venue: z.string(),
-    city: z.string().default('Cayenne'),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** Date of the gala, AAAA-MM-JJ. */
+      date: z.coerce.date(),
+      /** Optional start time, e.g. « 18 h 00 ». */
+      time: z.string().optional(),
+      venue: z.string(),
+      city: z.string().default('Cayenne'),
+      /** Host club, when the club is invited by another one. */
+      organizer: z.string().optional(),
+      /** Optional video of a past gala (file in public/videos/, web-encoded, under 50 MB). */
+      video: z
+        .object({
+          /** Path under public/, e.g. /videos/aftermovie-xxx.mp4 */
+          src: z.string().startsWith('/videos/'),
+          poster: image(),
+          /** ISO 8601 duration, e.g. PT2M3S (search engines). */
+          duration: z.string().regex(/^PT/),
+          description: z.string(),
+        })
+        .optional(),
+    }),
 });
 
 export const collections = { cours, galas };
