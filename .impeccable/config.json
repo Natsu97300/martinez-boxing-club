@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "outils/appariements/source.html"
+        ],
+        "createdAt": "2026-12-04T23:42:27.583Z",
+        "reason": "Agent: the thick red and blue side borders mark the boxing corners (red corner / blue corner), and the header rule is a full-width divider, a flyer code listed in CLAUDE.md"
+      }
+    ]
+  }
+}
