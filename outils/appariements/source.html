@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Appariements FFBoxe · Martinez Boxing Club</title>
+<!--
+  Standalone, offline pairing tool for gala organisers.
+  Source file: edit this one, then run `npm run build:appariements` from the project root.
+  The build inlines the fonts, the logo, the sample data and ExcelJS (MIT) into one HTML file.
+-->
+<style>
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,__FONT_DISPLAY__) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,__FONT_SANS__) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ececec);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e3e3,#2c2c2c);--panel:light-dark(#f4f4f2,#1b1b1b);--red:light-dark(#c80f2e,#ff5a6e);--blue:light-dark(#1d4ed8,#6b93ff);--redbg:light-dark(#fdecee,#2a1418);--bluebg:light-dark(#eaf0fe,#141c2e);--warn:light-dark(#9a5b00,#ffbf5a);--warnbg:light-dark(#fff4dc,#2a2110);--ok:light-dark(#0f7a3d,#5bd18c);--display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:0;line-height:.95;margin:0}
+h1{font-size:clamp(34px,5vw,58px)}h2{font-size:clamp(26px,3vw,34px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,.btn,input,select{font:inherit;font-size:15px}
+button,.btn{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:4px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header: commands and key figures */
+.top{border-bottom:6px solid var(--ink);background:linear-gradient(90deg,var(--red) 0 50%,var(--blue) 50% 100%) bottom/100% 6px no-repeat}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px;line-height:1.25}
+.brand img{width:44px;height:auto}
+.brand b{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.head p{margin:10px 0 0;max-width:62ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.ctrl label{display:inline-flex;align-items:center;gap:8px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chk{min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.stat{background:var(--panel);border-radius:4px;padding:12px 14px}
+.stat b{display:block;font:800 clamp(32px,3.6vw,44px)/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.alert b{color:var(--warn)}
+.msg{margin-top:12px;font-size:14px;min-height:1.5em}
+.msg.err{color:var(--red)}
+.privacy{margin:14px 0 0;font-size:13px;color:var(--mute);max-width:70ch}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
+
+/* Fight card */
+.card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:12px}
+.disc{margin-top:28px}
+.disc:first-child{margin-top:0}
+.disc h3{font:800 22px/1.1 var(--display);text-transform:uppercase;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+.disc h3 small{font:400 14px "Instrument Sans",sans-serif;text-transform:none;color:var(--mute)}
+.fight{display:grid;grid-template-columns:3em minmax(0,1fr) 2.2em minmax(0,1fr) minmax(0,15em) auto;align-items:stretch;border-top:1px solid var(--line)}
+.fight:last-child{border-bottom:1px solid var(--line)}
+.no{font:800 28px var(--display);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.corner{padding:10px 12px;display:grid;gap:2px}
+.corner.r{background:var(--redbg);border-left:5px solid var(--red)}
+.corner.b{background:var(--bluebg);border-right:5px solid var(--blue);text-align:right}
+.corner .n{font-weight:600}
+.corner .d{font-size:13px;color:var(--mute)}
+.vs{display:grid;place-items:center;font:800 16px var(--display);color:var(--mute)}
+.info{padding:10px 12px;font-size:13px;display:grid;gap:2px;align-content:center}
+.info .k{font-weight:600;font-size:14px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--warnbg);color:var(--warn);margin:2px 4px 0 0}
+.tag.lock{background:var(--panel);color:var(--ink)}
+.tag.force{background:var(--redbg);color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-content:center;padding:8px 0 8px 8px}
+.acts button{min-height:36px;padding:0 10px;font-size:13px}
+.empty{padding:20px;background:var(--panel);border-radius:4px}
+@media(max-width:980px){.fight{grid-template-columns:2.4em minmax(0,1fr) 2em minmax(0,1fr)}.info,.acts{grid-column:2/-1}.acts{padding:0 0 10px}}
+@media(max-width:600px){.fight{grid-template-columns:2em minmax(0,1fr)}.vs{display:none}.corner.b{grid-column:2;text-align:left;border-right:0;border-left:5px solid var(--blue)}.info,.acts{grid-column:2}}
+
+/* Unpaired boxers, manual check, tables */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.list{display:grid;gap:8px;margin-top:12px}
+.solo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 12px;background:var(--bg);border-radius:4px}
+.solo input{width:22px;height:22px;margin-top:2px}
+.solo .why{grid-column:2;font-size:13px;color:var(--mute)}
+.check{margin-top:14px;padding:14px;border-radius:4px;background:var(--bg);font-size:14px}
+.check ul{margin:6px 0 10px;padding-left:20px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.bad td{background:var(--warnbg)}
+details{margin-top:28px}
+details:first-child{margin-top:0}
+summary{cursor:pointer;font:800 24px var(--display);text-transform:uppercase;min-height:44px;display:flex;align-items:center}
+.rules{columns:2 24em;column-gap:32px;font-size:14px;padding-left:20px}
+.rules li{margin-bottom:6px;break-inside:avoid}
+.rules h4{font-size:14px;margin:0 0 6px;break-after:avoid}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* Print: the fight card only */
+@media print{
+ :root{color-scheme:light}
+ .ctrl,.privacy,.msg,.acts,#sampleNote,.no-print{display:none!important}
+ .band{padding:12px 0}
+ .top{border-bottom-width:3px}
+ .fight{grid-template-columns:3em minmax(0,1fr) 2em minmax(0,1fr) minmax(0,14em);break-inside:avoid}
+ .corner.r,.corner.b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="brand"><img src="data:image/png;base64,__LOGO__" alt="" width="44" height="47"><span><b>Martinez Boxing Club</b><br><span class="muted">Outil des organisateurs de gala</span></span></div>
+  <div class="head">
+   <div>
+    <h1>Appariements BEA et boxe amateur</h1>
+    <p class="muted">Importez la liste des boxeurs : l'outil forme les combats selon les codes sportifs FFBoxe (hors championnat), propose l'ordre de passage et exporte la feuille de réunion.</p>
+    <div class="ctrl">
+     <span class="btn file primary">Importer un fichier Excel<input id="fichier" type="file" accept=".xlsx,.csv"></span>
+     <button id="modele">Télécharger le modèle Excel</button>
+     <button id="exemple">Recharger l'exemple</button>
+    </div>
+    <div class="ctrl">
+     <label for="dateGala">Date du gala <input id="dateGala" type="date"></label>
+     <label class="chk"><input id="memeClub" type="checkbox"> Autoriser deux boxeurs du même club</label>
+    </div>
+    <div class="ctrl">
+     <button id="calculer" class="primary">Recalculer les appariements</button>
+     <button id="exporter">Exporter la feuille (Excel)</button>
+     <button id="copier">Copier le tableau</button>
+     <button id="imprimer">Imprimer la carte</button>
+    </div>
+    <div id="msg" class="msg" role="status"></div>
+    <p class="privacy">Tout reste sur cet ordinateur : aucune donnée n'est envoyée sur internet. La liste importée est gardée dans ce navigateur pour la prochaine ouverture. Après le gala, cliquez sur <button id="effacer" style="min-height:32px;padding:0 8px;font-size:13px">Effacer les données</button></p>
+   </div>
+   <div class="stats" id="stats"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div class="card-h">
+   <h2>Carte des combats</h2>
+   <span class="muted" id="saisonTxt"></span>
+  </div>
+  <p class="muted" id="sampleNote" style="margin:-4px 0 16px;font-size:14px">Données d'exemple fictives : importez votre fichier pour les remplacer.</p>
+  <div id="carte"></div>
+ </div>
+</main>
+
+<section class="band no-print" style="background:var(--panel)">
+ <div class="wrap two">
+  <div>
+   <h2>Non appariés</h2>
+   <p class="muted" style="margin:6px 0 0;font-size:14px">Cochez deux boxeurs pour vérifier un combat à la main.</p>
+   <div class="list" id="solos"></div>
+  </div>
+  <div>
+   <h2>Combat manuel</h2>
+   <div class="check" id="manuel"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band no-print">
+ <div class="wrap">
+  <details>
+   <summary>Boxeurs importés et catégories calculées</summary>
+   <div class="scroll"><table id="boxeurs"></table></div>
+  </details>
+  <details>
+   <summary>Règles appliquées</summary>
+   <ul class="rules">
+    <li><b>Toujours :</b> jamais une fille contre un garçon, ni deux frères ou sœurs (même code dans la colonne « Fratrie »), ni deux boxeurs du même club (sauf option, réservée aux championnats, critériums nationaux et compétitions labellisées).</li>
+    <li><b>Catégorie d'âge :</b> d'après l'année de naissance et la saison (1er septembre au 31 août), déduite de la date du gala. Amateur 2026-2027 : minimes 2014 et 2013, cadets 2012 et 2011, juniors 2010 et 2009, seniors 2008 et avant.</li>
+    <li><b>Âge :</b> entre deux catégories d'âge différentes, 2 ans d'écart au plus d'après les dates de naissance. Exceptions : une junior 2e année peut rencontrer une senior quelle que soit la différence (amateur) ; deux vétérans entre eux (BEA).</li>
+    <li><b>Poids :</b> écart au plus égal à la largeur de la catégorie du boxeur le plus léger. Pour la dernière catégorie (ouverte), l'outil prend la largeur de la précédente : à valider par le délégué.</li>
+    <li><b>Amateur, catégories de poids :</b> « de X kg à moins de Y kg » (un boxeur de 39,0 kg est en 39 à 42 kg). Poids minimum : 36 kg (minimes), 44 kg (cadets), 45 kg (femmes juniors et seniors), 46 kg (hommes juniors et seniors). Le poids du fichier est à confirmer à la pesée du jour (tolérance de 300 g pour les féminines et les mineurs).</li>
+    <li><b>Amateur, expérience :</b> moins de 5 combats contre 10 ou plus interdit ; moins de 10 contre 40 ou plus interdit. Minime 1 contre minimes seulement ; minime 2 contre minimes ou cadet 1 de moins de 10 combats ; cadet contre junior de 10 combats ou plus interdit. La règle des cadets « 5 combats minimum contre 15 maximum » est signalée pour validation.</li>
+    <li><b>Amateur, durée :</b> minimes 3 × 1 min 30 (aussi minime 2 contre cadet 1) ; cadets 3 × 2 min ; juniors et seniors 3 × 2 min du 1er au 5e combat, 3 × 2 min ou 3 × 3 min du 6e au 10e, 3 × 3 min à partir du 11e, d'après le boxeur qui a le moins de combats. Repos d'une minute entre les reprises.</li>
+    <li><b>Amateur, tenue :</b> gants de 12 oz pour les juniors et seniors hommes à partir de 67 kg (y compris mi-moyen contre moyen léger), 10 oz sinon. Casque obligatoire, sauf entre deux seniors hommes en 3 × 3 min.</li>
+    <li><b>Amateur, licence :</b> 12 ans minimum (minimes) ; licence impossible à 40 ans au 1er septembre de la saison.</li>
+    <li><b>BEA :</b> poussins nés la même paire d'années (poussins 1-2 entre eux, 3-4 entre eux) ; bornes hautes des catégories incluses (« + 39 kg à 42 kg inclus ») ; 3 × 1 min (poussins, benjamins), 3 × 1 min 30 (minimes), 3 × 2 min (cadets et plus), durée du plus jeune ; gants blancs, 10 oz jusqu'aux minimes, 12 oz à partir des cadets.</li>
+    <li><b>Toujours :</b> un seul combat par boxeur ; repos médical en cours le jour du gala = boxeur écarté.</li>
+    <li><b>Sources :</b> code sportif de la boxe amateur FFBoxe 2026-2027 (en vigueur au 09/07/2026, règles 1, 2, 3-4, 6, 7, 9, 10 et 11) ; code BEA 2025-2026 (catégories de poids 6-1 à 6-5), à mettre à jour avec le code BEA 2026-2027. L'outil est une aide : le délégué de réunion a toujours le dernier mot, et le médecin de réunion peut déclarer un boxeur inapte le jour même.</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<footer class="band no-print">
+ <div class="wrap">Martinez Boxing Club · outil hors ligne, version du 04/12/2026 · code amateur FFBoxe 2026-2027. ExcelJS (licence MIT) est inclus dans ce fichier pour lire et écrire les fichiers Excel.</div>
+</footer>
+
+<script>/*__EXCELJS__*/</script>
+<script>
+{
+const SAMPLE = /*__SAMPLE__*/[];
+const STORE = 'mbc-appariements-ffboxe';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtKg = w => (Math.round(w * 10) / 10).toLocaleString('fr-FR') + ' kg';
+const fk = v => String(v).replace('.', ',');
+const fmtD = d => d ? d.toLocaleDateString('fr-FR') : '';
+const YEAR = 365.25 * 864e5;
+
+// Weight categories: lower bounds; the last one opens the "and over" category (unless CLOSED).
+// am_*: amateur code 2026-2027, rule 7. bea_*: BEA code 2025-2026, 6-1 to 6-5.
+const W = {
+ bea_pb: [15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,64],
+ bea_mi: [36,39,42,45,48,51,54,57,60,63,66,70,75,80,90],
+ bea_ca: [44,46,48,50,52,54,57,60,63,66,70,75,80,90],
+ bea_jsF: [45,48,50,52,54,57,60,63,66,70,75,81],
+ bea_jsH: [46,48,51,54,57,60,63.5,67,71,75,80,86,92],
+ am_mi: [36,39,42,45,48,51,54,57,60,63,66,70,75,80,90],
+ am_ca: [44,46,48,50,52,54,57,60,63,66,70,75,80,90],
+ am_jsF: [45,48,51,54,57,60,63,65,67,70,75,80],
+ am_jsH: [46,50,52,55,57,60,63,65,67,70,75,80,85,90]
+};
+const CLOSED = {bea_pb: true}; // last value is an upper limit, no "and over" category
+const AGE = {6:['Poussin 1','poussin'],7:['Poussin 2','poussin'],8:['Poussin 3','poussin'],9:['Poussin 4','poussin'],10:['Benjamin 1','benjamin'],11:['Benjamin 2','benjamin'],12:['Minime 1','minime'],13:['Minime 2','minime'],14:['Cadet 1','cadet'],15:['Cadet 2','cadet'],16:['Junior 1','junior'],17:['Junior 2','junior']};
+const ORDER = {poussin:0,benjamin:1,minime:2,cadet:3,junior:4,senior:5,veteran:6};
+
+let state = {boxers: [], pairs: [], gala: '2027-04-10', memeClub: false, sample: true};
+
+// ---------- Parsing helpers ----------
+function parseDate(v) {
+ if (v == null || v === '') return null;
+ if (v instanceof Date) {
+  if (isNaN(v)) return null;
+  // Excel dates arrive as UTC midnight: read the UTC day (rounded) to avoid the UTC-3 shift.
+  const u = new Date(v.getTime() + 432e5);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+ }
+ if (typeof v === 'number') { const d = new Date(Math.round((v - 25569) * 864e5)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+ const s = String(v).trim(); let m;
+ if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) { let y = +m[3]; if (y < 100) y += y > 30 ? 1900 : 2000; return new Date(y, m[2] - 1, +m[1]); }
+ if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return new Date(+m[1], m[2] - 1, +m[3]);
+ if (/^\d+([.,]\d+)?$/.test(s)) return parseDate(parseFloat(s.replace(',', '.')));
+ return null;
+}
+const num = v => { if (v == null || v === '') return NaN; return typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); };
+const yes = v => /^(o|oui|y|yes|x|1|vrai|true)$/i.test(String(v ?? '').trim());
+const galaDate = () => parseDate(state.gala) || new Date();
+const season = () => { const g = galaDate(); return g.getMonth() >= 8 ? g.getFullYear() : g.getFullYear() - 1; };
+const addYears = (d, n) => new Date(d.getFullYear() + n, d.getMonth(), d.getDate());
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
+
+// ---------- Categories ----------
+function catOf(b, list, amateur) {
+ const t = W[list], w = b.poids, closed = !!CLOSED[list], n = closed ? t.length - 1 : t.length;
+ let i = 0;
+ // Amateur: "from X kg to less than Y kg". BEA: upper bounds included.
+ for (let k = 1; k < n; k++) { if (amateur ? w >= t[k] : w > t[k]) i = k; }
+ const open = !closed && i === t.length - 1;
+ const width = open ? t[i] - t[i - 1] : t[i + 1] - t[i];
+ const label = amateur
+  ? (open ? `${fk(t[i])} kg et plus` : `${fk(t[i])} à moins de ${fk(t[i + 1])} kg`)
+  : (open ? `+ ${fk(t[i])} kg` : `${i ? '+' : ''}${fk(t[i])} à ${fk(t[i + 1])} kg`);
+ return {idx: i + 1, label, width, below: w < t[0], above: closed && w > t[t.length - 1]};
+}
+
+function enrich(b) {
+ b.issues = []; b.notes = [];
+ const S = season();
+ if (!b.nom && !b.prenom) b.issues.push('Nom manquant');
+ if (!/^[FM]$/.test(b.sexe)) b.issues.push('Sexe à indiquer (F ou M)');
+ if (!b.dob) b.issues.push('Date de naissance illisible');
+ if (!(b.poids > 0)) b.issues.push('Poids manquant');
+ if (!b.club) b.notes.push('Club non renseigné');
+ if (b.disc !== 'BEA' && b.disc !== 'AM') b.issues.push('Discipline à indiquer (BEA ou Amateur)');
+ if (b.repos && b.repos >= galaDate()) b.issues.push(`Repos médical jusqu'au ${fmtD(b.repos)}`);
+ b.cat = null; b.ageLabel = ''; b.grp = '';
+ if (b.issues.length) return b;
+ const age = S - b.dob.getFullYear();
+ let [label, grp] = AGE[age] || (age >= 18 ? ['Senior', 'senior'] : [`${age} ans`, 'trop-jeune']);
+ if (b.disc === 'BEA' && age >= 39) { label = 'Vétéran'; grp = 'veteran'; }
+ b.age = age; b.ageLabel = label; b.grp = grp;
+ if (grp === 'trop-jeune') { b.issues.push('Trop jeune pour la compétition'); return b; }
+ if (b.disc === 'BEA') {
+  b.cat = catOf(b, grp === 'poussin' || grp === 'benjamin' ? 'bea_pb' : grp === 'minime' ? 'bea_mi' : grp === 'cadet' ? 'bea_ca' : b.sexe === 'F' ? 'bea_jsF' : 'bea_jsH', false);
+ } else {
+  if (age < 12) { b.issues.push('Moins de 12 ans : pas de boxe amateur'); return b; }
+  let exact = S - b.dob.getFullYear();
+  if (new Date(S, b.dob.getMonth(), b.dob.getDate()) > new Date(S, 8, 1)) exact--;
+  if (exact >= 40) b.issues.push('40 ans au 1er septembre : pas de licence amateur');
+  const list = grp === 'minime' ? 'am_mi' : grp === 'cadet' ? 'am_ca' : b.sexe === 'F' ? 'am_jsF' : 'am_jsH';
+  b.cat = catOf(b, list, true);
+  const min = grp === 'minime' ? 36 : grp === 'cadet' ? 44 : b.sexe === 'F' ? 45 : 46;
+  if (b.poids < min) b.issues.push(`Sous le poids minimum (${min} kg)`);
+ }
+ if (b.cat && b.cat.below) b.notes.push('Sous la première catégorie');
+ if (b.cat && b.cat.above) b.issues.push(`Au-dessus de ${W.bea_pb.at(-1)} kg : aucune catégorie poussins-benjamins, à voir avec le délégué`);
+ return b;
+}
+
+// ---------- Rules ----------
+function check(a, b) {
+ const e = [], w = [];
+ if (a.disc !== b.disc) e.push('Disciplines différentes');
+ if (a.sexe !== b.sexe) e.push('Fille contre garçon interdit');
+ if (a.club && b.club && norm(a.club) === norm(b.club)) (state.memeClub ? w : e).push('Même club');
+ if (a.fratrie && b.fratrie && norm(a.fratrie) === norm(b.fratrie)) e.push('Même fratrie');
+ if (!a.cat || !b.cat) { e.push('Données incomplètes'); return {ok: false, e, w}; }
+ const [old, yng] = a.dob <= b.dob ? [a, b] : [b, a];
+ const ageGap = (yng.dob - old.dob) / YEAR;
+ let ageFree = a.ageLabel === b.ageLabel || (a.grp === 'senior' && b.grp === 'senior') || (a.disc === 'BEA' && a.grp === 'veteran' && b.grp === 'veteran');
+ if (a.disc === 'AM' && a.sexe === 'F' && [a.ageLabel, b.ageLabel].sort().join('|') === 'Junior 2|Senior') ageFree = true;
+ if (!ageFree && yng.dob > addYears(old.dob, 2)) e.push(`Écart d'âge ${ageGap.toFixed(1).replace('.', ',')} ans (2 ans maximum)`);
+ const [lt, hv] = a.poids <= b.poids ? [a, b] : [b, a];
+ const wd = hv.poids - lt.poids;
+ if (wd > lt.cat.width + 1e-9) e.push(`Écart de poids ${fmtKg(wd)} (maximum ${fmtKg(lt.cat.width)})`);
+ if (a.disc === 'BEA') {
+  const pg = x => x.grp === 'poussin' ? (x.age <= 7 ? 'P12' : 'P34') : null;
+  if (pg(a) && pg(b) && pg(a) !== pg(b)) e.push('Poussins 1-2 contre poussins 3-4 interdit');
+ } else {
+  const lo = Math.min(a.combats, b.combats), hi = Math.max(a.combats, b.combats);
+  if (lo < 5 && hi >= 10) e.push('Moins de 5 combats contre 10 ou plus');
+  else if (lo < 10 && hi >= 40) e.push('Moins de 10 combats contre 40 ou plus');
+  for (const [x, y] of [[a, b], [b, a]]) {
+   if (x.ageLabel === 'Minime 1' && y.grp !== 'minime') e.push('Un minime 1 ne rencontre que des minimes');
+   if (x.ageLabel === 'Minime 2' && y.grp !== 'minime' && !(y.ageLabel === 'Cadet 1' && y.combats < 10)) e.push('Un minime 2 ne rencontre que des minimes ou un cadet 1 de moins de 10 combats');
+   if (x.grp === 'cadet' && y.grp === 'junior' && y.combats >= 10) e.push('Un cadet ne rencontre pas un junior de 10 combats ou plus');
+   if (x.grp === 'cadet' && y.grp === 'senior') e.push('Cadet contre senior interdit');
+  }
+  if (a.grp === 'cadet' && b.grp === 'cadet' && lo >= 5 && hi > 15) w.push('Règle cadets 5/15 combats : à faire valider');
+ }
+ return {ok: e.length === 0, e: [...new Set(e)], w};
+}
+
+// Duration and equipment of a fight
+function details(a, b) {
+ const y = ORDER[a.grp] <= ORDER[b.grp] ? a : b, o = y === a ? b : a;
+ const g = [a.grp, b.grp];
+ let dur, equip;
+ if (a.disc === 'BEA') {
+  dur = y.grp === 'poussin' || y.grp === 'benjamin' ? '3 × 1 min' : y.grp === 'minime' ? '3 × 1 min 30' : '3 × 2 min';
+  const small = x => x === 'poussin' || x === 'benjamin' || x === 'minime';
+  equip = small(a.grp) && small(b.grp) ? 'gants blancs 10 oz' : 'gants blancs 12 oz';
+ } else {
+  // Rule 9: the less experienced boxer decides ("du 1er au 5e combat" = 0 to 4 fights done).
+  const nth = Math.min(a.combats, b.combats) + 1;
+  if (g.includes('minime')) dur = '3 × 1 min 30';
+  else if (g.includes('cadet')) dur = '3 × 2 min';
+  else dur = nth <= 5 ? '3 × 2 min' : nth <= 10 ? '3 × 2 min ou 3 × 3 min' : '3 × 3 min';
+  // Rule 11: 12 oz for junior/senior men from 67 kg; no helmet only between senior men in 3 × 3 min.
+  const js = x => x === 'junior' || x === 'senior';
+  const gants = a.sexe === 'M' && js(a.grp) && js(b.grp) && Math.max(a.poids, b.poids) >= 67 ? 'gants 12 oz' : 'gants 10 oz';
+  let casque = 'casque';
+  if (a.sexe === 'M' && a.grp === 'senior' && b.grp === 'senior') casque = dur === '3 × 3 min' ? 'sans casque' : dur === '3 × 2 min' ? 'casque' : 'casque en 3 × 2 min, sans en 3 × 3 min';
+  equip = `${gants}, ${casque}`;
+ }
+ return {dur, equip, wd: Math.abs(a.poids - b.poids), ad: Math.abs(a.dob - b.dob) / YEAR, cat: y.ageLabel === o.ageLabel ? y.ageLabel : `${y.ageLabel} / ${o.ageLabel}`};
+}
+
+// ---------- Pairing ----------
+function cost(a, b) {
+ const lt = a.poids <= b.poids ? a : b;
+ const wd = Math.abs(a.poids - b.poids) / (lt.cat.width || 3);
+ const ad = Math.abs(a.dob - b.dob) / YEAR;
+ const xp = a.disc === 'AM' ? Math.min(Math.abs(a.combats - b.combats), 20) * 0.15 : Math.min(Math.abs(a.assauts - b.assauts), 20) * 0.06;
+ const club = a.club && b.club && norm(a.club) === norm(b.club) ? 2 : 0;
+ return 100 + 25 * ((a.prio ? 1 : 0) + (b.prio ? 1 : 0)) - (4 * wd + ad + xp + club);
+}
+
+// Maximum-weight matching heuristic: greedy runs with noise, augmenting swaps, 2-opt exchanges.
+function solve() {
+ const locked = state.pairs.filter(p => p.lock && state.boxers[p.a] && state.boxers[p.b]);
+ const taken = new Set(locked.flatMap(p => [p.a, p.b]));
+ const ids = state.boxers.map((b, i) => i).filter(i => !taken.has(i) && !state.boxers[i].issues.length);
+ const val = new Map(), adj = new Map(ids.map(i => [i, []]));
+ const key = (i, j) => i < j ? i + ',' + j : j + ',' + i;
+ for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
+  const i = ids[x], j = ids[y], A = state.boxers[i], B = state.boxers[j];
+  if (A.disc !== B.disc || A.sexe !== B.sexe || !check(A, B).ok) continue;
+  val.set(key(i, j), cost(A, B)); adj.get(i).push(j); adj.get(j).push(i);
+ }
+ const edges = [...val.entries()].map(([k, v]) => [...k.split(',').map(Number), v]);
+ let best = null, bestScore = -Infinity, seed = 12345;
+ const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+ for (let run = 0; run < 160; run++) {
+  const mate = new Map();
+  const order = edges.map(e => [e, e[2] + (run ? rnd() * 12 : 0)]).sort((p, q) => q[1] - p[1]);
+  for (const [[i, j]] of order) if (!mate.has(i) && !mate.has(j)) { mate.set(i, j); mate.set(j, i); }
+  let moved = true, guard = 0;
+  while (moved && guard++ < 40) {
+   moved = false;
+   for (const u of ids) {
+    if (mate.has(u)) continue;
+    for (const a of adj.get(u)) {
+     if (!mate.has(a)) { mate.set(u, a); mate.set(a, u); moved = true; break; }
+     const b = mate.get(a);
+     const v = adj.get(b).find(v => v !== u && !mate.has(v));
+     if (v !== undefined) { mate.set(u, a); mate.set(a, u); mate.set(b, v); mate.set(v, b); moved = true; break; }
+    }
+   }
+   const ps = [...mate.entries()].filter(([i, j]) => i < j);
+   for (let x = 0; x < ps.length; x++) for (let y = x + 1; y < ps.length; y++) {
+    const [a, b] = ps[x], [c, d] = ps[y];
+    const cur = val.get(key(a, b)) + val.get(key(c, d));
+    for (const [p, q, r, s] of [[a, c, b, d], [a, d, b, c]]) {
+     const v1 = val.get(key(p, q)), v2 = val.get(key(r, s));
+     if (v1 !== undefined && v2 !== undefined && v1 + v2 > cur + 0.01) {
+      mate.set(p, q); mate.set(q, p); mate.set(r, s); mate.set(s, r); moved = true; ps[x] = [p, q]; ps[y] = [r, s]; break;
+     }
+    }
+   }
+  }
+  let score = 0; for (const [i, j] of mate) if (i < j) score += val.get(key(i, j));
+  if (score > bestScore) { bestScore = score; best = mate; }
+ }
+ const pairs = [...locked];
+ if (best) for (const [i, j] of best) if (i < j) {
+  const [r, b] = state.boxers[j].prio && !state.boxers[i].prio ? [j, i] : [i, j];
+  pairs.push({a: r, b, lock: false, force: false});
+ }
+ state.pairs = sortPairs(pairs);
+}
+
+// Running order: BEA first, youngest first, girls first, lightest first, headline fights last.
+function sortPairs(pairs) {
+ const k = p => { const A = state.boxers[p.a], B = state.boxers[p.b];
+  return [A.disc === 'BEA' ? 0 : 1, A.vedette || B.vedette ? 1 : 0, Math.min(A.age ?? 99, B.age ?? 99), A.sexe === 'F' ? 0 : 1, Math.min(A.poids, B.poids)]; };
+ return pairs.sort((p, q) => { const x = k(p), y = k(q); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+}
+
+// ---------- Rendering ----------
+const who = b => `${b.prenom} ${b.nom}`.trim();
+const label = b => `${b.ageLabel || ''}${b.cat ? ' · ' + b.cat.label : ''}`;
+const xpTxt = b => b.disc === 'AM' ? `${b.combats} combat${b.combats > 1 ? 's' : ''}` : `${b.assauts} assaut${b.assauts > 1 ? 's' : ''}`;
+const corner = (b, side) => `<div class="corner ${side}"><span class="n">${esc(who(b))}</span><span class="d">${esc(b.club || 'Club ?')}</span><span class="d">${esc(label(b))} · ${esc(fmtKg(b.poids))} · ${esc(xpTxt(b))}</span></div>`;
+
+function render() {
+ const S = season();
+ $('saisonTxt').textContent = `Saison ${S}-${S + 1} · gala du ${fmtD(galaDate())}`;
+ $('sampleNote').style.display = state.sample ? '' : 'none';
+ const inPair = new Set(state.pairs.flatMap(p => [p.a, p.b]));
+ const solos = state.boxers.map((b, i) => i).filter(i => !inPair.has(i));
+ const nb = d => state.pairs.filter(p => state.boxers[p.a].disc === d).length;
+ const issues = state.boxers.filter(b => b.issues.length).length;
+ $('stats').innerHTML = [[state.boxers.length, 'boxeurs inscrits'], [nb('BEA'), 'assauts BEA'], [nb('AM'), 'combats amateurs'], [solos.length, 'non appariés', solos.length > 0], [issues, 'fiches à corriger', issues > 0]]
+  .map(([v, t, al]) => `<div class="stat${al ? ' alert' : ''}"><b>${v}</b><span>${t}</span></div>`).join('');
+ let n = 0, html = '';
+ for (const [d, title] of [['BEA', 'Boxe éducative assaut'], ['AM', 'Boxe amateur']]) {
+  const ps = state.pairs.map((p, idx) => [p, idx]).filter(([p]) => state.boxers[p.a].disc === d);
+  html += `<div class="disc"><h3>${title} <small>${ps.length} ${d === 'BEA' ? 'assaut' : 'combat'}${ps.length > 1 ? 's' : ''}</small></h3>`;
+  if (!ps.length) html += `<div class="empty muted">Aucun ${d === 'BEA' ? 'assaut' : 'combat'} formé pour l'instant.</div>`;
+  for (const [p, idx] of ps) {
+   n++;
+   const A = state.boxers[p.a], B = state.boxers[p.b], c = check(A, B), dt = details(A, B);
+   const tags = (p.lock ? '<span class="tag lock">Verrouillé</span>' : '') + (p.force && !c.ok ? '<span class="tag force">Hors règles</span>' : '') + c.w.map(w => `<span class="tag">${esc(w)}</span>`).join('') + (p.force ? c.e.map(w => `<span class="tag force">${esc(w)}</span>`).join('') : '') + (A.vedette || B.vedette ? '<span class="tag lock">Vedette</span>' : '');
+   html += `<div class="fight"><div class="no">${n}</div>${corner(A, 'r')}<div class="vs">VS</div>${corner(B, 'b')}
+    <div class="info"><span class="k">${esc(dt.cat)}</span><span>${esc(dt.dur)} · ${esc(dt.equip)}</span><span class="muted">Écart ${esc(fmtKg(dt.wd))} · ${esc(dt.ad.toFixed(1).replace('.', ','))} an${dt.ad >= 2 ? 's' : ''}</span><span>${tags}</span></div>
+    <div class="acts"><button data-act="up" data-i="${idx}" aria-label="Monter le combat ${n}">▲</button><button data-act="down" data-i="${idx}" aria-label="Descendre le combat ${n}">▼</button><button data-act="swap" data-i="${idx}">Inverser coins</button><button data-act="lock" data-i="${idx}">${p.lock ? 'Déverrouiller' : 'Verrouiller'}</button><button data-act="split" data-i="${idx}">Séparer</button></div></div>`;
+  }
+  html += '</div>';
+ }
+ $('carte').innerHTML = html;
+ $('solos').innerHTML = solos.length ? solos.map(i => {
+  const b = state.boxers[i];
+  let why;
+  if (b.issues.length) why = b.issues.join(' · ');
+  else {
+   const opp = state.boxers.map((x, j) => j).filter(j => j !== i && !state.boxers[j].issues.length && check(b, state.boxers[j]).ok);
+   if (opp.length) why = `${opp.length} adversaire${opp.length > 1 ? 's' : ''} compatible${opp.length > 1 ? 's' : ''}, ${opp.length > 1 ? 'tous déjà appariés' : 'déjà apparié'} : ${opp.slice(0, 3).map(j => who(state.boxers[j])).join(', ')}${opp.length > 3 ? '…' : ''}`;
+   else {
+    const near = state.boxers.map((x, j) => j).filter(j => j !== i && !state.boxers[j].issues.length && state.boxers[j].disc === b.disc && state.boxers[j].sexe === b.sexe)
+     .map(j => [j, check(b, state.boxers[j]).e.length * 100 + Math.abs(state.boxers[j].poids - b.poids)]).sort((x, y) => x[1] - y[1])[0];
+    why = near ? `Aucun adversaire compatible. Le plus proche, ${who(state.boxers[near[0]])} : ${check(b, state.boxers[near[0]]).e.join(' · ')}` : 'Aucun boxeur de même sexe dans cette discipline';
+   }
+  }
+  return `<label class="solo"><input type="checkbox" class="pick" value="${i}"><span><b>${esc(who(b))}</b> <span class="muted">· ${b.disc === 'BEA' ? 'BEA' : 'Amateur'} · ${esc(b.sexe)} · ${esc(label(b))} · ${esc(b.poids ? fmtKg(b.poids) : '')} · ${esc(b.club)}</span></span><span class="why">${esc(why)}</span></label>`;
+ }).join('') : '<div class="empty">Tous les boxeurs ont un adversaire.</div>';
+ const head = ['Nom', 'Prénom', 'Sexe', 'Naissance', 'Catégorie d\'âge', 'Poids', 'Catégorie de poids', 'Club', 'Discipline', 'Combats', 'Assauts', 'Prioritaire', 'Alerte'];
+ $('boxeurs').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` + state.boxers.map(b => `<tr class="${b.issues.length ? 'bad' : ''}"><td>${esc(b.nom)}</td><td>${esc(b.prenom)}</td><td>${esc(b.sexe)}</td><td class="num">${esc(fmtD(b.dob))}</td><td>${esc(b.ageLabel)}</td><td class="num">${b.poids ? esc(fmtKg(b.poids)) : ''}</td><td>${esc(b.cat ? b.cat.label : '')}</td><td>${esc(b.club)}</td><td>${b.disc === 'BEA' ? 'BEA' : b.disc === 'AM' ? 'Amateur' : ''}</td><td class="num">${b.disc === 'AM' ? b.combats : ''}</td><td class="num">${b.disc === 'BEA' ? b.assauts : ''}</td><td>${b.prio ? 'oui' : ''}</td><td>${esc([...b.issues, ...b.notes].join(' · '))}</td></tr>`).join('') + '</tbody>';
+ manual();
+ save();
+}
+
+function manual() {
+ const picks = [...document.querySelectorAll('.pick:checked')].map(x => +x.value);
+ const box = $('manuel');
+ if (picks.length !== 2) { box.innerHTML = '<span class="muted">Cochez deux boxeurs de la liste « Non appariés » pour vérifier si le combat respecte les règles.</span>'; return; }
+ const [A, B] = picks.map(i => state.boxers[i]);
+ if (A.issues.length || B.issues.length) { box.innerHTML = '<span class="bad">Un des deux boxeurs a une fiche à corriger.</span>'; return; }
+ const c = check(A, B);
+ box.innerHTML = `<b>${esc(who(A))}</b> contre <b>${esc(who(B))}</b><br>` + (c.ok ? '<span class="ok">Combat conforme aux règles.</span>' : `<span class="bad">Combat hors règles :</span><ul>${c.e.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) + (c.w.length ? `<ul>${c.w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + `<div style="margin-top:8px"><button id="former" class="${c.ok ? 'primary' : ''}">${c.ok ? 'Former ce combat' : 'Former quand même (hors règles)'}</button></div>`;
+ $('former').onclick = () => { state.pairs.push({a: picks[0], b: picks[1], lock: true, force: !c.ok}); state.pairs = sortPairs(state.pairs); render(); msg(c.ok ? 'Combat ajouté et verrouillé.' : 'Combat ajouté hors règles : à faire valider par le délégué.'); };
+}
+
+function msg(t, err) { const m = $('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+
+// ---------- Import ----------
+// Column recognition on normalised headers (accents and case ignored).
+const COLS = {
+ nom: h => /^nom( |$|\()/.test(h) || h === 'nom de famille',
+ prenom: h => h.startsWith('prenom'),
+ sexe: h => h.startsWith('sexe') || h.startsWith('genre'),
+ naissance: h => h.includes('naissance') || h === 'ddn',
+ poids: h => h.startsWith('poids'),
+ club: h => h.startsWith('club'),
+ discipline: h => h.startsWith('discipline'),
+ combats: h => h.startsWith('combat') || h.startsWith('nb combat') || h.startsWith('nombre de combat'),
+ assauts: h => h.startsWith('assaut') || h.startsWith('nb assaut') || h.startsWith('nombre d assaut'),
+ fratrie: h => h.startsWith('fratrie') || h.startsWith('famille'),
+ repos: h => h.includes('repos'),
+ prio: h => h.startsWith('priorit'),
+ vedette: h => h.startsWith('vedette'),
+ remarques: h => h.startsWith('remarque') || h.startsWith('commentaire')
+};
+
+// Finds the header row (it must name the birth date and the weight) and maps the rows below it.
+function fromGrid(grid) {
+ const hr = grid.slice(0, 10).findIndex(r => r && r.some(c => COLS.naissance(norm(c))) && r.some(c => COLS.poids(norm(c))));
+ if (hr < 0) return null;
+ const heads = grid[hr].map(norm), at = {};
+ for (const [f, test] of Object.entries(COLS)) { const k = heads.findIndex(h => h && test(h)); if (k >= 0) at[f] = k; }
+ const get = (r, f) => at[f] === undefined ? '' : r[at[f]] ?? '';
+ const txt = (r, f) => String(get(r, f)).trim();
+ return grid.slice(hr + 1).filter(r => r && (txt(r, 'nom') || txt(r, 'prenom'))).map(r => {
+  const sx = txt(r, 'sexe').toUpperCase(), dc = norm(get(r, 'discipline'));
+  return {
+   nom: txt(r, 'nom'), prenom: txt(r, 'prenom'),
+   sexe: sx.startsWith('F') ? 'F' : /^[MGH]/.test(sx) ? 'M' : sx,
+   dob: parseDate(get(r, 'naissance')),
+   poids: num(get(r, 'poids')),
+   club: txt(r, 'club'),
+   disc: dc.includes('bea') || dc.includes('educ') ? 'BEA' : dc.includes('am') ? 'AM' : '',
+   combats: Math.max(0, num(get(r, 'combats')) || 0),
+   assauts: Math.max(0, num(get(r, 'assauts')) || 0),
+   fratrie: txt(r, 'fratrie'),
+   repos: parseDate(get(r, 'repos')),
+   prio: yes(get(r, 'prio')), vedette: yes(get(r, 'vedette')),
+   remarques: txt(r, 'remarques')
+  };
+ });
+}
+
+const cellVal = v => v == null ? '' : v instanceof Date ? v : typeof v === 'object'
+ ? (v.result ?? v.text ?? (v.richText ? v.richText.map(t => t.text).join('') : ''))
+ : v;
+
+async function readXlsx(buf) {
+ const wb = new ExcelJS.Workbook();
+ await wb.xlsx.load(buf);
+ const grids = wb.worksheets.map(ws => {
+  const g = [];
+  ws.eachRow({includeEmpty: true}, (row, r) => { const vals = []; row.eachCell({includeEmpty: true}, (c, k) => { vals[k - 1] = cellVal(c.value); }); g[r - 1] = vals; });
+  return {name: ws.name, grid: Array.from(g, x => x || [])};
+ });
+ // Prefer a sheet named "Inscriptions", then "Boxeurs" (re-import of an exported sheet), then any sheet with a header row.
+ const ranked = [...grids].sort((x, y) => rank(y.name) - rank(x.name));
+ for (const s of ranked) { const list = fromGrid(s.grid); if (list) return {list, sheet: s.name}; }
+ return null;
+}
+const rank = n => /inscri/i.test(n) ? 2 : /boxeur/i.test(n) ? 1 : 0;
+
+function readCsv(buf) {
+ let text;
+ try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { text = new TextDecoder('windows-1252').decode(buf); }
+ text = text.replace(/^﻿/, '');
+ const first = text.split(/\r?\n/)[0];
+ const d = [';', '\t', ','].map(c => [c, first.split(c).length]).sort((p, q) => q[1] - p[1])[0][0];
+ const rows = []; let row = [], cell = '', q = false;
+ for (let i = 0; i < text.length; i++) {
+  const ch = text[i];
+  if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+  else if (ch === '"') q = true;
+  else if (ch === d) { row.push(cell); cell = ''; }
+  else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+  else cell += ch;
+ }
+ if (cell || row.length) { row.push(cell); rows.push(row); }
+ const list = fromGrid(rows);
+ return list ? {list, sheet: 'CSV'} : null;
+}
+
+function load(list, isSample) {
+ state.boxers = list.map(enrich); state.pairs = []; state.sample = !!isSample;
+ solve(); render();
+}
+const sampleList = () => SAMPLE.map(s => ({...s, dob: parseDate(s.naissance), repos: parseDate(s.repos), disc: s.discipline === 'BEA' ? 'BEA' : 'AM', prio: yes(s.prio), vedette: yes(s.vedette)}));
+
+function recalc() {
+ state.boxers.forEach(enrich);
+ state.pairs = state.pairs.filter(p => p.lock);
+ solve(); render();
+}
+
+// ---------- Export ----------
+function download(name, data, type) {
+ const url = URL.createObjectURL(new Blob([data], {type}));
+ const a = Object.assign(document.createElement('a'), {href: url, download: name});
+ document.body.append(a); a.click(); a.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const utcDay = d => d ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) : '';
+
+const RED = 'FFC80F2E', BLUE = 'FF1D4ED8', REDBG = 'FFFDECEE', BLUEBG = 'FFEAF0FE', INK = 'FF141414', GREY = 'FFF2F2F0', LINE = 'FFD9D9D9', WARN = 'FFFFF1D0', MUTE = 'FF666666';
+const fill = c => ({type: 'pattern', pattern: 'solid', fgColor: {argb: c}});
+const thin = {style: 'thin', color: {argb: LINE}};
+const INPUT_HEAD = ['Nom', 'Prénom', 'Sexe (F/M)', 'Date de naissance', 'Poids (kg)', 'Club', 'Discipline (BEA/Amateur)', 'Combats amateur', 'Assauts BEA', 'Fratrie (code)', "Repos médical jusqu'au", 'Prioritaire (oui/non)', 'Vedette (oui/non)', 'Remarques'];
+const INPUT_W = [18, 14, 10, 15, 10, 28, 14, 11, 10, 11, 15, 12, 11, 34];
+
+function table(wb, name, heads, rows, widths, opts = {}) {
+ const sh = wb.addWorksheet(name, {pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0}, views: [{state: 'frozen', ySplit: 1}]});
+ sh.columns = widths.map(w => ({width: w}));
+ const h = sh.getRow(1); h.values = heads; h.height = 22;
+ h.eachCell(c => { c.fill = fill(INK); c.font = {name: 'Arial', bold: true, size: 10, color: {argb: 'FFFFFFFF'}}; c.alignment = {vertical: 'middle', wrapText: true}; });
+ rows.forEach((v, k) => {
+  const row = sh.getRow(k + 2); row.values = v;
+  row.eachCell({includeEmpty: true}, (c, i) => {
+   c.font = {name: 'Arial', size: 10}; c.alignment = {vertical: 'top', wrapText: true}; c.border = {bottom: thin};
+   if (k % 2) c.fill = fill(GREY);
+   if (c.value instanceof Date) c.numFmt = 'dd/mm/yyyy';
+   if (opts.warnCol && i === opts.warnCol && c.value) { c.fill = fill(WARN); c.font = {name: 'Arial', size: 10, color: {argb: 'FF8A5300'}}; }
+  });
+ });
+ if (heads.length) sh.autoFilter = {from: {row: 1, column: 1}, to: {row: 1, column: heads.length}};
+ return sh;
+}
+
+async function exportXlsx() {
+ if (!state.pairs.length) { msg('Aucun combat à exporter.', true); return; }
+ const S = state.boxers, wb = new ExcelJS.Workbook(); wb.creator = 'Martinez Boxing Club · appariements';
+ const g = galaDate(), sz = season();
+ const ws = wb.addWorksheet('Carte des combats', {
+  pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: {left: .3, right: .3, top: .45, bottom: .5, header: .2, footer: .25}, printTitlesRow: '3:4'},
+  views: [{state: 'frozen', ySplit: 4}]
+ });
+ ws.headerFooter.oddFooter = `&L&8Feuille de réunion · gala du ${fmtD(g)}&R&8Page &P / &N`;
+ const widths = [5, 22, 20, 21, 9, 7, 5, 22, 20, 21, 9, 7, 19, 14, 18, 9, 9, 30, 11, 12];
+ ws.columns = widths.map(w => ({width: w}));
+ const NC = widths.length;
+ ws.mergeCells(1, 1, 1, NC);
+ const t = ws.getCell(1, 1); t.value = `Feuille de réunion – gala du ${fmtD(g)}`; t.font = {name: 'Arial', size: 18, bold: true, color: {argb: INK}};
+ ws.getRow(1).height = 30;
+ const nBea = state.pairs.filter(p => S[p.a].disc === 'BEA').length, nAm = state.pairs.length - nBea;
+ ws.mergeCells(2, 1, 2, NC);
+ const st = ws.getCell(2, 1); st.value = `Saison ${sz}-${sz + 1} · ${nBea} assaut${nBea > 1 ? 's' : ''} BEA · ${nAm} combat${nAm > 1 ? 's' : ''} amateur${nAm > 1 ? 's' : ''} · règles FFBoxe hors championnat · à valider par le délégué de réunion`;
+ st.font = {name: 'Arial', size: 10, color: {argb: MUTE}};
+ for (const [a, b, txt, c] of [[2, 6, 'COIN ROUGE', RED], [8, 12, 'COIN BLEU', BLUE], [13, 18, 'COMBAT', INK], [19, 20, 'RÉSULTAT', INK]]) {
+  ws.mergeCells(3, a, 3, b); const cell = ws.getCell(3, a); cell.value = txt; cell.fill = fill(c); cell.font = {name: 'Arial', bold: true, size: 11, color: {argb: 'FFFFFFFF'}}; cell.alignment = {horizontal: 'center', vertical: 'middle'};
+ }
+ ws.getRow(3).height = 20;
+ const hr = ws.getRow(4); hr.values = ['N°', 'Nom', 'Club', 'Catégorie', 'Poids', 'Exp.', '', 'Nom', 'Club', 'Catégorie', 'Poids', 'Exp.', "Catégorie d'âge", 'Durée', 'Gants et casque', 'Écart kg', 'Écart âge', 'Remarques', 'Vainqueur', 'Décision']; hr.height = 20;
+ hr.eachCell((c, i) => { c.font = {name: 'Arial', bold: true, size: 9, color: {argb: i >= 2 && i <= 6 ? RED : i >= 8 && i <= 12 ? BLUE : INK}}; c.alignment = {vertical: 'middle', horizontal: [1, 5, 6, 11, 12, 16, 17].includes(i) ? 'center' : 'left'}; c.border = {bottom: {style: 'medium', color: {argb: INK}}}; });
+ let r = 5, n = 0;
+ for (const [d, title] of [['BEA', 'BOXE ÉDUCATIVE ASSAUT'], ['AM', 'BOXE AMATEUR']]) {
+  const ps = state.pairs.filter(p => S[p.a].disc === d);
+  if (!ps.length) continue;
+  ws.mergeCells(r, 1, r, NC);
+  const sc = ws.getCell(r, 1); sc.value = `${title} · ${ps.length} ${d === 'BEA' ? 'assaut' : 'combat'}${ps.length > 1 ? 's' : ''}`;
+  sc.fill = fill(INK); sc.font = {name: 'Arial', bold: true, size: 12, color: {argb: 'FFFFFFFF'}}; sc.alignment = {vertical: 'middle', indent: 1};
+  ws.getRow(r).height = 22; r++;
+  for (const p of ps) {
+   n++;
+   const A = S[p.a], B = S[p.b], dt = details(A, B), c = check(A, B);
+   const xp = x => x.disc === 'AM' ? x.combats : x.assauts;
+   const rem = [...(p.force && !c.ok ? ['HORS RÈGLES : ' + c.e.join(', ')] : []), ...c.w, A.vedette || B.vedette ? 'Combat vedette' : '', p.lock ? 'Verrouillé' : ''].filter(Boolean).join(' · ');
+   const row = ws.getRow(r);
+   row.values = [n, who(A), A.club, `${A.ageLabel} · ${A.cat.label}`, A.poids, xp(A), 'VS', who(B), B.club, `${B.ageLabel} · ${B.cat.label}`, B.poids, xp(B), dt.cat + (A.sexe === 'F' ? ' (F)' : ''), dt.dur, dt.equip, Math.round(dt.wd * 10) / 10, Math.round(dt.ad * 10) / 10, rem, '', ''];
+   row.height = 30;
+   row.eachCell({includeEmpty: true}, (cell, i) => {
+    cell.font = {name: 'Arial', size: 10, color: {argb: INK}};
+    cell.alignment = {vertical: 'middle', wrapText: true, horizontal: [1, 5, 6, 7, 11, 12, 16, 17].includes(i) ? 'center' : 'left'};
+    cell.border = {bottom: thin};
+    if (i >= 2 && i <= 6) cell.fill = fill(REDBG);
+    if (i >= 8 && i <= 12) cell.fill = fill(BLUEBG);
+    if (i >= 19) cell.border = {top: thin, bottom: thin, left: thin, right: thin};
+   });
+   ws.getCell(r, 1).font = {name: 'Arial', size: 14, bold: true};
+   ws.getCell(r, 2).font = ws.getCell(r, 8).font = {name: 'Arial', size: 11, bold: true, color: {argb: INK}};
+   ws.getCell(r, 2).border = {left: {style: 'thick', color: {argb: RED}}, bottom: thin};
+   ws.getCell(r, 12).border = {right: {style: 'thick', color: {argb: BLUE}}, bottom: thin};
+   ws.getCell(r, 7).font = {name: 'Arial', size: 9, bold: true, color: {argb: MUTE}};
+   for (const i of [3, 4, 9, 10, 15]) ws.getCell(r, i).font = {name: 'Arial', size: 9, color: {argb: MUTE}};
+   ws.getCell(r, 5).numFmt = ws.getCell(r, 11).numFmt = '0.0 "kg"';
+   ws.getCell(r, 16).numFmt = ws.getCell(r, 17).numFmt = '0.0';
+   ws.getCell(r, 13).font = {name: 'Arial', size: 10, bold: true};
+   const rc = ws.getCell(r, 18);
+   if (p.force && !c.ok) { rc.font = {name: 'Arial', size: 9, bold: true, color: {argb: RED}}; rc.fill = fill(REDBG); }
+   else if (c.w.length) { rc.font = {name: 'Arial', size: 9, color: {argb: 'FF8A5300'}}; rc.fill = fill(WARN); }
+   else rc.font = {name: 'Arial', size: 9, color: {argb: MUTE}};
+   r++;
+  }
+  r++;
+ }
+ ws.pageSetup.printArea = `A1:T${Math.max(r - 1, 4)}`;
+ const inPair = new Set(state.pairs.flatMap(p => [p.a, p.b]));
+ table(wb, 'Non appariés', ['Nom', 'Prénom', 'Sexe', 'Discipline', "Catégorie d'âge", 'Poids (kg)', 'Club', 'Motif'],
+  S.filter((b, i) => !inPair.has(i)).map(b => [b.nom, b.prenom, b.sexe, b.disc === 'BEA' ? 'BEA' : 'Amateur', b.ageLabel, b.poids || '', b.club, b.issues.join(' ; ') || 'Pas d\'adversaire compatible disponible']),
+  [18, 14, 7, 11, 16, 11, 26, 60], {warnCol: 8});
+ // Same columns as the template first, so this sheet can be imported again.
+ table(wb, 'Boxeurs', [...INPUT_HEAD, "Catégorie d'âge", 'Catégorie de poids', 'Alerte'],
+  S.map(b => [b.nom, b.prenom, b.sexe, utcDay(b.dob), b.poids || '', b.club, b.disc === 'BEA' ? 'BEA' : b.disc === 'AM' ? 'Amateur' : '', b.combats || 0, b.assauts || 0, b.fratrie, utcDay(b.repos), b.prio ? 'oui' : '', b.vedette ? 'oui' : '', b.remarques, b.ageLabel, b.cat ? b.cat.label : '', [...b.issues, ...b.notes].join(' ; ')]),
+  [...INPUT_W, 16, 20, 40], {warnCol: 17});
+ download(`Feuille de reunion ${state.gala}.xlsx`, await wb.xlsx.writeBuffer(), XLSX_TYPE);
+ msg('Feuille de réunion enregistrée dans vos téléchargements.');
+}
+
+async function exportModele() {
+ const wb = new ExcelJS.Workbook(); wb.creator = 'Martinez Boxing Club · appariements';
+ const sh = table(wb, 'Inscriptions', INPUT_HEAD, [], INPUT_W);
+ for (let r = 2; r <= 300; r++) {
+  sh.getCell(r, 4).numFmt = sh.getCell(r, 11).numFmt = 'dd/mm/yyyy';
+  sh.getCell(r, 3).dataValidation = {type: 'list', allowBlank: true, formulae: ['"F,M"']};
+  sh.getCell(r, 7).dataValidation = {type: 'list', allowBlank: true, formulae: ['"BEA,Amateur"']};
+  for (const c of [12, 13]) sh.getCell(r, c).dataValidation = {type: 'list', allowBlank: true, formulae: ['"oui,non"']};
+ }
+ const help = [
+  ['Nom, Prénom', 'Obligatoires.'],
+  ['Sexe (F/M)', 'F pour une fille, M pour un garçon.'],
+  ['Date de naissance', 'Au format jj/mm/aaaa. Sert à calculer la catégorie d\'âge et l\'écart d\'âge.'],
+  ['Poids (kg)', 'Poids connu à l\'inscription, par exemple 42,5. À confirmer à la pesée du jour.'],
+  ['Club', 'Nom du club, écrit de la même façon pour tous ses boxeurs.'],
+  ['Discipline', 'BEA (boxe éducative assaut) ou Amateur.'],
+  ['Combats amateur', 'Nombre de combats amateurs déjà disputés (amateur uniquement).'],
+  ['Assauts BEA', 'Nombre d\'assauts déjà disputés (BEA uniquement).'],
+  ['Fratrie (code)', 'Même code pour les frères et sœurs (par exemple F1) : ils ne seront jamais opposés.'],
+  ["Repos médical jusqu'au", 'Date de fin d\'un repos médical en cours : le boxeur est écarté si elle tombe le jour du gala ou après.'],
+  ['Prioritaire', 'oui pour les boxeurs à faire combattre en priorité (par exemple ceux du club organisateur).'],
+  ['Vedette', 'oui pour placer le combat en fin de soirée.'],
+  ['Remarques', 'Libre, non utilisé pour les calculs.']
+ ];
+ table(wb, 'Mode d\'emploi', ['Colonne', 'À remplir'], help, [24, 90]);
+ download('Modele inscriptions gala.xlsx', await wb.xlsx.writeBuffer(), XLSX_TYPE);
+ msg('Modèle enregistré dans vos téléchargements.');
+}
+
+async function copyTable() {
+ if (!state.pairs.length) { msg('Aucun combat à copier.', true); return; }
+ const S = state.boxers, head = ['N°', 'Discipline', 'Catégorie', 'Rouge', 'Club rouge', 'Poids rouge', 'Bleu', 'Club bleu', 'Poids bleu', 'Durée', 'Gants et casque', 'Remarques'];
+ const lines = state.pairs.map((p, k) => { const A = S[p.a], B = S[p.b], d = details(A, B), c = check(A, B);
+  return [k + 1, A.disc === 'BEA' ? 'BEA' : 'Amateur', d.cat, who(A), A.club, fk(A.poids), who(B), B.club, fk(B.poids), d.dur, d.equip, [...(p.force && !c.ok ? ['HORS RÈGLES : ' + c.e.join(', ')] : []), ...c.w].join(' ; ')]; });
+ const tsv = [head, ...lines].map(r => r.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+ let ok = false;
+ try { await navigator.clipboard.writeText(tsv); ok = true; }
+ catch {
+  const ta = Object.assign(document.createElement('textarea'), {value: tsv});
+  ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
+  try { ok = document.execCommand('copy'); } catch {} ta.remove();
+ }
+ msg(ok ? 'Tableau copié : collez-le dans Excel.' : 'Copie refusée par le navigateur.', !ok);
+}
+
+// ---------- Local memory (this browser only) ----------
+function save() {
+ try { localStorage.setItem(STORE, JSON.stringify({...state, boxers: state.boxers.map(b => ({...b, dob: b.dob ? b.dob.getTime() : null, repos: b.repos ? b.repos.getTime() : null, cat: null, issues: [], notes: []}))})); } catch {}
+}
+function restore() {
+ try {
+  const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (!s || !Array.isArray(s.boxers) || !s.boxers.length) return false;
+  state = {...state, ...s, boxers: s.boxers.map(b => ({...b, dob: b.dob ? new Date(b.dob) : null, repos: b.repos ? new Date(b.repos) : null}))};
+  state.boxers.forEach(enrich);
+  state.pairs = (s.pairs || []).filter(p => state.boxers[p.a] && state.boxers[p.b]);
+  return true;
+ } catch { return false; }
+}
+
+// ---------- Events ----------
+$('carte').addEventListener('click', e => {
+ const t = e.target.closest('button[data-act]'); if (!t) return;
+ const i = +t.dataset.i, p = state.pairs[i], act = t.dataset.act;
+ if (act === 'split') state.pairs.splice(i, 1);
+ if (act === 'lock') p.lock = !p.lock;
+ if (act === 'swap') [p.a, p.b] = [p.b, p.a];
+ if (act === 'up' || act === 'down') {
+  const d = state.boxers[p.a].disc, same = state.pairs.map((q, k) => k).filter(k => state.boxers[state.pairs[k].a].disc === d);
+  const j = same[same.indexOf(i) + (act === 'up' ? -1 : 1)];
+  if (j !== undefined) [state.pairs[i], state.pairs[j]] = [state.pairs[j], state.pairs[i]];
+ }
+ render();
+});
+$('solos').addEventListener('change', e => {
+ if (!e.target.classList.contains('pick')) return;
+ if (document.querySelectorAll('.pick:checked').length > 2) e.target.checked = false;
+ manual();
+});
+$('fichier').addEventListener('change', async e => {
+ const f = e.target.files[0]; if (!f) return;
+ try {
+  const buf = await f.arrayBuffer();
+  const res = /\.csv$/i.test(f.name) ? readCsv(buf) : await readXlsx(buf);
+  if (!res || !res.list.length) { msg('Aucun boxeur trouvé : la première ligne doit contenir les titres de colonnes du modèle (Nom, Prénom, Date de naissance, Poids…).', true); return; }
+  load(res.list, false);
+  const bad = state.boxers.filter(b => b.issues.length).length;
+  msg(`${res.list.length} boxeurs importés depuis « ${f.name} » (feuille « ${res.sheet} »)` + (bad ? ` · ${bad} fiche${bad > 1 ? 's' : ''} à corriger, voir « Non appariés ».` : '.'));
+ } catch (err) { msg('Fichier illisible. Enregistrez-le au format Excel (.xlsx) à partir du modèle, puis réessayez.', true); }
+ e.target.value = '';
+});
+$('calculer').onclick = () => { recalc(); msg('Appariements recalculés (combats verrouillés conservés).'); };
+$('memeClub').onchange = e => { state.memeClub = e.target.checked; recalc(); };
+$('dateGala').onchange = e => { state.gala = e.target.value || state.gala; recalc(); };
+$('exemple').onclick = () => { load(sampleList(), true); msg('Exemple rechargé.'); };
+$('effacer').onclick = () => { try { localStorage.removeItem(STORE); } catch {} load(sampleList(), true); msg('Données effacées de ce navigateur. L\'exemple fictif est affiché.'); };
+$('exporter').onclick = () => exportXlsx().catch(() => msg('Export impossible.', true));
+$('modele').onclick = () => exportModele().catch(() => msg('Export impossible.', true));
+$('copier').onclick = copyTable;
+$('imprimer').onclick = () => window.print();
+
+if (typeof ExcelJS === 'undefined') {
+ for (const id of ['fichier', 'modele', 'exporter']) $(id).disabled = true;
+ msg('La partie Excel de l\'outil est absente de ce fichier : utilisez la version complète.', true);
+}
+if (!restore()) { state.boxers = sampleList().map(enrich); solve(); }
+$('dateGala').value = state.gala; $('memeClub').checked = state.memeClub;
+render();
+}
+</script>
+</body>
+</html>

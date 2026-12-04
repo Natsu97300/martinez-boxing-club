@@ -78,6 +78,23 @@ Les enregistrements mail de Gandi (MX, SPF, DMARC, DKIM, SRV, webmail) sont cons
 
 Formulaire de contact : une fois la clé Web3Forms obtenue, l’ajouter dans le dépôt (Settings › Secrets and variables › Actions › onglet Variables) sous le nom `PUBLIC_WEB3FORMS_KEY`, puis relancer le déploiement.
 
+## Outil d'appariement des galas (hors ligne)
+
+Fichier autonome pour les organisateurs : `outils/Appariements FFBoxe.html`. Il ne fait **pas** partie du site en ligne.
+
+- S'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, **sans connexion internet**. Le fichier peut être envoyé aux organisateurs (clé USB, e-mail, WhatsApp).
+- Import d'un fichier Excel (.xlsx) ou CSV. Le bouton « Télécharger le modèle Excel » donne les bonnes colonnes. Une feuille de réunion exportée peut être réimportée (feuille « Boxeurs »).
+- Forme les combats selon le code sportif de la boxe amateur FFBoxe **2026-2027** et le code BEA **2025-2026** (à mettre à jour avec le code BEA 2026-2027). Liste des règles dans l'outil, rubrique « Règles appliquées ». Le délégué de réunion a toujours le dernier mot.
+- Données personnelles de mineurs : rien n'est envoyé sur internet, la liste reste dans le navigateur de l'ordinateur utilisé. Bouton « Effacer les données » après le gala.
+
+Modifier l'outil : éditer `outils/appariements/source.html` (règles, textes) ou `exemple.json` (données fictives), puis régénérer le fichier :
+
+```bash
+npm run build:appariements
+```
+
+Le script intègre les polices, le logo et la bibliothèque ExcelJS 4.4.0 (licence MIT, copie dans `outils/appariements/vendor/`) dans un seul fichier HTML (environ 1,1 Mo). Le fichier généré n'est pas versionné.
+
 ## Contrôle qualité (30/11/2026)
 
 Lighthouse mobile (4G lente simulée), version de production :
