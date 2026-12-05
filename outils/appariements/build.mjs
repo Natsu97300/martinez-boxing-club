@@ -1,7 +1,8 @@
 // Builds the standalone pairing tool: one HTML file that works offline.
 // Usage (from the project root): npm run build:appariements
-// Output: outils/Appariements FFBoxe.html (not deployed with the website).
-import { readFileSync, writeFileSync } from 'node:fs';
+// Outputs: outils/Appariements FFBoxe.html (offline file) and public/outils/appariements/index.html
+// (published at /outils/appariements/, unlisted and noindex). Runs automatically before `npm run build`.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const here = new URL('./', import.meta.url);
 const root = new URL('../../', import.meta.url);
@@ -37,6 +38,10 @@ for (const token of ['__FONT_DISPLAY__', '__FONT_SANS__', '__LOGO__', '__SAMPLE_
   if (html.includes(token)) throw new Error(`Placeholder left in output: ${token}`);
 }
 
-const out = new URL('../Appariements FFBoxe.html', here);
-writeFileSync(out, html);
-console.log(`Written ${decodeURIComponent(out.pathname)} (${Math.round(html.length / 1024)} KB)`);
+// 1) Offline file for the organisers' computers. 2) Copy published with the website (iPhone, iPad).
+const outputs = [new URL('../Appariements FFBoxe.html', here), new URL('public/outils/appariements/index.html', root)];
+for (const out of outputs) {
+  mkdirSync(new URL('./', out), { recursive: true });
+  writeFileSync(out, html);
+  console.log(`Written ${decodeURIComponent(out.pathname)} (${Math.round(html.length / 1024)} KB)`);
+}

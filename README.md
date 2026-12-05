@@ -78,22 +78,26 @@ Les enregistrements mail de Gandi (MX, SPF, DMARC, DKIM, SRV, webmail) sont cons
 
 Formulaire de contact : une fois la clé Web3Forms obtenue, l’ajouter dans le dépôt (Settings › Secrets and variables › Actions › onglet Variables) sous le nom `PUBLIC_WEB3FORMS_KEY`, puis relancer le déploiement.
 
-## Outil d'appariement des galas (hors ligne)
+## Outil d'appariement des galas
 
-Fichier autonome pour les organisateurs : `outils/Appariements FFBoxe.html`. Il ne fait **pas** partie du site en ligne.
+Deux versions identiques, pour les organisateurs :
 
-- S'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, **sans connexion internet**. Le fichier peut être envoyé aux organisateurs (clé USB, e-mail, WhatsApp).
+- **Fichier hors ligne** pour ordinateur : `outils/Appariements FFBoxe.html`. S'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, **sans connexion internet**. Peut être envoyé par clé USB, e-mail ou WhatsApp.
+- **Version en ligne** pour iPhone et iPad : <https://martinezboxingclub.fr/outils/appariements/>, à ouvrir dans Safari. L'aperçu de l'iPhone (Fichiers, WhatsApp, Mail) ne fait pas tourner le fichier hors ligne, et Safari n'ouvre plus les fichiers HTML enregistrés sur le téléphone. Cette page n'est ni dans le menu, ni dans le plan du site, et elle est exclue de Google (`noindex`), mais toute personne qui a l'adresse peut l'ouvrir.
+
+Dans les deux cas, l'outil tourne entièrement sur l'appareil : sa politique de sécurité interdit toute connexion réseau (`connect-src 'none'`), la liste des boxeurs ne peut pas être envoyée.
+
 - Import d'un fichier Excel (.xlsx) ou CSV. Le bouton « Télécharger le modèle Excel » donne les bonnes colonnes. Une feuille de réunion exportée peut être réimportée (feuille « Boxeurs »).
 - Forme les combats selon le code sportif de la boxe amateur FFBoxe **2026-2027** et le code BEA **2025-2026** (à mettre à jour avec le code BEA 2026-2027). Liste des règles dans l'outil, rubrique « Règles appliquées ». Le délégué de réunion a toujours le dernier mot.
-- Données personnelles de mineurs : rien n'est envoyé sur internet, la liste reste dans le navigateur de l'ordinateur utilisé. Bouton « Effacer les données » après le gala.
+- Données personnelles de mineurs : la liste reste dans le navigateur de l'appareil utilisé. Bouton « Effacer les données » après le gala.
 
-Modifier l'outil : éditer `outils/appariements/source.html` (règles, textes) ou `exemple.json` (données fictives), puis régénérer le fichier :
+Modifier l'outil : éditer `outils/appariements/source.html` (règles, textes) ou `exemple.json` (données fictives), puis régénérer les deux versions (c'est aussi fait automatiquement avant chaque `npm run build`, donc à chaque déploiement) :
 
 ```bash
 npm run build:appariements
 ```
 
-Le script intègre les polices, le logo et la bibliothèque ExcelJS 4.4.0 (licence MIT, copie dans `outils/appariements/vendor/`) dans un seul fichier HTML (environ 1,1 Mo). Le fichier généré n'est pas versionné.
+Le script intègre les polices, le logo et la bibliothèque ExcelJS 4.4.0 (licence MIT, copie dans `outils/appariements/vendor/`) dans un seul fichier HTML (environ 1,1 Mo). Les fichiers générés (`outils/Appariements FFBoxe.html`, `public/outils/`) ne sont pas versionnés.
 
 ## Contrôle qualité (30/11/2026)
 

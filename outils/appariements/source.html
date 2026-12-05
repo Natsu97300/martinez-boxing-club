@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<!-- No network access at all: the boxers list can never leave the device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Appariements FFBoxe · Martinez Boxing Club</title>
 <!--
   Standalone, offline pairing tool for gala organisers.
@@ -118,7 +120,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 <body>
 
 <!-- Shown only where scripts do not run (iPhone/iPad file preview, WhatsApp, Mail): the inline script below removes it at once everywhere else. -->
-<div class="nojs" id="nojs" role="alert"><b>L'outil ne peut pas fonctionner dans cet aperçu.</b>L'aperçu de l'iPhone et de l'iPad (Fichiers, WhatsApp, Mail) affiche la page sans faire tourner l'outil : l'import d'un fichier ne donne rien. Ouvrez ce fichier sur un ordinateur, avec Chrome, Edge, Firefox ou Safari.</div>
+<div class="nojs" id="nojs" role="alert"><b>L'outil ne peut pas fonctionner dans cet aperçu.</b>L'aperçu de l'iPhone et de l'iPad (Fichiers, WhatsApp, Mail) affiche la page sans faire tourner l'outil : l'import d'un fichier ne donne rien. Ouvrez ce fichier sur un ordinateur, avec Chrome, Edge, Firefox ou Safari. Sur iPhone ou iPad, utilisez la version en ligne dans Safari : martinezboxingclub.fr/outils/appariements/</div>
 <script>document.getElementById('nojs').remove()</script>
 <header class="band top">
  <div class="wrap">
@@ -143,7 +145,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
      <button id="imprimer">Imprimer la carte</button>
     </div>
     <div id="msg" class="msg" role="status"></div>
-    <p class="privacy">Tout reste sur cet ordinateur : aucune donnée n'est envoyée sur internet. La liste importée est gardée dans ce navigateur pour la prochaine ouverture. Après le gala, cliquez sur <button id="effacer" style="min-height:32px;padding:0 8px;font-size:13px">Effacer les données</button></p>
+    <p class="privacy">Tout reste sur cet appareil : aucune donnée n'est envoyée sur internet, même avec la version en ligne. La liste importée est gardée dans ce navigateur pour la prochaine ouverture. Après le gala, cliquez sur <button id="effacer" style="min-height:32px;padding:0 8px;font-size:13px">Effacer les données</button></p>
    </div>
    <div class="stats" id="stats"></div>
   </div>
@@ -202,7 +204,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 </section>
 
 <footer class="band no-print">
- <div class="wrap">Martinez Boxing Club · outil hors ligne, version du 04/12/2026 · code amateur FFBoxe 2026-2027. ExcelJS (licence MIT) est inclus dans ce fichier pour lire et écrire les fichiers Excel.</div>
+ <div class="wrap">Martinez Boxing Club · version du 04/12/2026 · sur iPhone ou iPad : martinezboxingclub.fr/outils/appariements/ dans Safari · code amateur FFBoxe 2026-2027. ExcelJS (licence MIT) est inclus dans ce fichier pour lire et écrire les fichiers Excel.</div>
 </footer>
 
 <script>/*__EXCELJS__*/</script>
