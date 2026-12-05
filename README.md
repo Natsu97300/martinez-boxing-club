@@ -80,10 +80,12 @@ Formulaire de contact : une fois la clé Web3Forms obtenue, l’ajouter dans le 
 
 ## Outil d'appariement des galas
 
-Deux versions identiques, pour les organisateurs :
+La page **Outils** du site (<https://martinezboxingclub.fr/outils/>, lien « Outils pour les galas » en pied de page) présente l'outil et propose deux téléchargements : l'outil (fichier HTML) et le modèle Excel d'inscription (`/outils/modele-inscriptions-gala.xlsx`).
+
+Deux versions identiques de l'outil, pour les organisateurs :
 
 - **Fichier hors ligne** pour ordinateur : `outils/Appariements FFBoxe.html`. S'ouvre d'un double-clic dans Chrome, Edge, Firefox ou Safari, **sans connexion internet**. Peut être envoyé par clé USB, e-mail ou WhatsApp.
-- **Version en ligne** pour iPhone et iPad : <https://martinezboxingclub.fr/outils/appariements/>, à ouvrir dans Safari. L'aperçu de l'iPhone (Fichiers, WhatsApp, Mail) ne fait pas tourner le fichier hors ligne, et Safari n'ouvre plus les fichiers HTML enregistrés sur le téléphone. Cette page n'est ni dans le menu, ni dans le plan du site, et elle est exclue de Google (`noindex`), mais toute personne qui a l'adresse peut l'ouvrir.
+- **Version en ligne** pour iPhone et iPad : <https://martinezboxingclub.fr/outils/appariements/>, à ouvrir dans Safari. L'aperçu de l'iPhone (Fichiers, WhatsApp, Mail) ne fait pas tourner le fichier hors ligne, et Safari n'ouvre plus les fichiers HTML enregistrés sur le téléphone. La page de l'outil lui-même est exclue de Google (`noindex`) ; la page Outils, elle, est référencée.
 
 Dans les deux cas, l'outil tourne entièrement sur l'appareil : sa politique de sécurité interdit toute connexion réseau (`connect-src 'none'`), la liste des boxeurs ne peut pas être envoyée.
 
@@ -91,13 +93,13 @@ Dans les deux cas, l'outil tourne entièrement sur l'appareil : sa politique de 
 - Forme les combats selon le code sportif de la boxe amateur FFBoxe **2026-2027** et le code BEA **2025-2026** (à mettre à jour avec le code BEA 2026-2027). Liste des règles dans l'outil, rubrique « Règles appliquées ». Le délégué de réunion a toujours le dernier mot.
 - Données personnelles de mineurs : la liste reste dans le navigateur de l'appareil utilisé. Bouton « Effacer les données » après le gala.
 
-Modifier l'outil : éditer `outils/appariements/source.html` (règles, textes) ou `exemple.json` (données fictives), puis régénérer les deux versions (c'est aussi fait automatiquement avant chaque `npm run build`, donc à chaque déploiement) :
+Modifier l'outil : éditer `outils/appariements/source.html` (règles, textes), `classeur.js` (mise en forme Excel et modèle d'inscription, partagés par l'outil et le modèle publié) ou `exemple.json` (données fictives), puis régénérer les fichiers (c'est aussi fait automatiquement avant chaque `npm run build`, donc à chaque déploiement) :
 
 ```bash
 npm run build:appariements
 ```
 
-Le script intègre les polices, le logo et la bibliothèque ExcelJS 4.4.0 (licence MIT, copie dans `outils/appariements/vendor/`) dans un seul fichier HTML (environ 1,1 Mo). Les fichiers générés (`outils/Appariements FFBoxe.html`, `public/outils/`) ne sont pas versionnés.
+Le script intègre les polices, le logo et la bibliothèque ExcelJS 4.4.0 (licence MIT, copie dans `outils/appariements/vendor/`) dans un seul fichier HTML (environ 1,1 Mo), et produit le modèle Excel avec le même code que le bouton de l'outil. Les fichiers générés (`outils/Appariements FFBoxe.html`, `public/outils/`) ne sont pas versionnés.
 
 ## Contrôle qualité (30/11/2026)
 
