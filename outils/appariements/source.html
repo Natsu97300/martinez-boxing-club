@@ -463,7 +463,7 @@ function render() {
   }
   html += '</div>';
  }
- $('carte').innerHTML = html;
+ $('carte').innerHTML = state.boxers.length ? html : '<div class="empty">Aucun boxeur pour l\'instant : importez votre fichier Excel, ou téléchargez le modèle pour le remplir.</div>';
  $('solos').innerHTML = solos.length ? solos.map(i => {
   const b = state.boxers[i];
   let why;
@@ -478,7 +478,7 @@ function render() {
    }
   }
   return `<label class="solo"><input type="checkbox" class="pick" value="${i}"><span><b>${esc(who(b))}</b> <span class="muted">· ${b.disc === 'BEA' ? 'BEA' : 'Amateur'} · ${esc(b.sexe)} · ${esc(label(b))} · ${esc(b.poids ? fmtKg(b.poids) : '')} · ${esc(b.club)}</span></span><span class="why">${esc(why)}</span></label>`;
- }).join('') : '<div class="empty">Tous les boxeurs ont un adversaire.</div>';
+ }).join('') : `<div class="empty">${state.boxers.length ? 'Tous les boxeurs ont un adversaire.' : 'Aucun boxeur importé.'}</div>`;
  const head = ['Nom', 'Prénom', 'Sexe', 'Naissance', 'Catégorie d\'âge', 'Poids', 'Catégorie de poids', 'Club', 'Discipline', 'Combats', 'Assauts', 'Prioritaire', 'Alerte'];
  $('boxeurs').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` + state.boxers.map(b => `<tr class="${b.issues.length ? 'bad' : ''}"><td>${esc(b.nom)}</td><td>${esc(b.prenom)}</td><td>${esc(b.sexe)}</td><td class="num">${esc(fmtD(b.dob))}</td><td>${esc(b.ageLabel)}</td><td class="num">${b.poids ? esc(fmtKg(b.poids)) : ''}</td><td>${esc(b.cat ? b.cat.label : '')}</td><td>${esc(b.club)}</td><td>${b.disc === 'BEA' ? 'BEA' : b.disc === 'AM' ? 'Amateur' : ''}</td><td class="num">${b.disc === 'AM' ? b.combats : ''}</td><td class="num">${b.disc === 'BEA' ? b.assauts : ''}</td><td>${b.prio ? 'oui' : ''}</td><td>${esc([...b.issues, ...b.notes].join(' · '))}</td></tr>`).join('') + '</tbody>';
  manual();
@@ -760,7 +760,7 @@ function save() {
 function restore() {
  try {
   const s = JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (!s || !Array.isArray(s.boxers) || !s.boxers.length) return false;
+  if (!s || !Array.isArray(s.boxers)) return false; // an empty list is kept after « Effacer les données »
   state = {...state, ...s, boxers: s.boxers.map(b => ({...b, dob: b.dob ? new Date(b.dob) : null, repos: b.repos ? new Date(b.repos) : null}))};
   state.boxers.forEach(enrich);
   state.pairs = (s.pairs || []).filter(p => state.boxers[p.a] && state.boxers[p.b]);
@@ -803,7 +803,12 @@ $('calculer').onclick = () => { recalc(); msg('Appariements recalculés (combats
 $('memeClub').onchange = e => { state.memeClub = e.target.checked; recalc(); };
 $('dateGala').onchange = e => { state.gala = e.target.value || state.gala; recalc(); };
 $('exemple').onclick = () => { load(sampleList(), true); msg('Exemple rechargé.'); };
-$('effacer').onclick = () => { try { localStorage.removeItem(STORE); } catch {} load(sampleList(), true); msg('Données effacées de ce navigateur. L\'exemple fictif est affiché.'); };
+$('effacer').onclick = () => {
+ if (!confirm('Effacer tous les boxeurs et tous les combats de ce navigateur ? Votre fichier Excel n\'est pas touché.')) return;
+ state = {...state, boxers: [], pairs: [], sample: false};
+ render(); // saves the empty list, so the next opening starts empty too
+ msg('Données effacées : l\'outil est vide. Importez un fichier pour commencer.');
+};
 $('exporter').onclick = () => exportXlsx().catch(() => msg('Export impossible.', true));
 $('modele').onclick = () => exportModele().catch(() => msg('Export impossible.', true));
 $('copier').onclick = copyTable;
