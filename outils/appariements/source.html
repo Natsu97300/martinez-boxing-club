@@ -50,6 +50,8 @@ input[type=date]{min-height:44px;border:1px solid var(--line);border-radius:4px;
 .msg{margin-top:12px;font-size:14px;min-height:1.5em}
 .msg.err{color:var(--red)}
 .privacy{margin:14px 0 0;font-size:13px;color:var(--mute);max-width:70ch}
+.nojs{background:var(--red);color:#fff;padding:14px max(4vw,16px);font-size:15px;line-height:1.45}
+.nojs b{display:block;font-size:17px}
 @media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
 
 /* Fight card */
@@ -115,6 +117,9 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 </head>
 <body>
 
+<!-- Shown only where scripts do not run (iPhone/iPad file preview, WhatsApp, Mail): the inline script below removes it at once everywhere else. -->
+<div class="nojs" id="nojs" role="alert"><b>L'outil ne peut pas fonctionner dans cet aperçu.</b>L'aperçu de l'iPhone et de l'iPad (Fichiers, WhatsApp, Mail) affiche la page sans faire tourner l'outil : l'import d'un fichier ne donne rien. Ouvrez ce fichier sur un ordinateur, avec Chrome, Edge, Firefox ou Safari.</div>
+<script>document.getElementById('nojs').remove()</script>
 <header class="band top">
  <div class="wrap">
   <div class="brand"><img src="data:image/png;base64,__LOGO__" alt="" width="44" height="47"><span><b>Martinez Boxing Club</b><br><span class="muted">Outil des organisateurs de gala</span></span></div>
